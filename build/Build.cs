@@ -50,12 +50,12 @@ class Build : FalloutBuild
     readonly GitRepository GitRepository;
 
     // The toolbox and its companion libraries. Each name is the name of the project directory and the project.
-    static readonly string[] Libraries = ["vatSysToolbox", "vatSysToolbox.MediatR"];
+    static readonly string[] Libraries = ["vatSysToolbox", "vatSysToolbox.Hosting", "vatSysToolbox.MediatR"];
     AbsolutePath BuildOutputDirectory => TemporaryDirectory / "build";
     AbsolutePath PackageOutputDirectory => TemporaryDirectory / "package";
 
     // The plugins. Each name is the name of the project directory, the project, and the assembly.
-    static readonly string[] Plugins = ["EurocatMenusPlugin", "TagListPlugin"];
+    static readonly string[] Plugins = ["EurocatMenusPlugin", "TagListPlugin", "vatSysPluginHost"];
     const string HarmonyAssemblyFileName = "0Harmony.dll";
 
     // vatSys paths
