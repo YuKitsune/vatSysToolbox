@@ -26,6 +26,7 @@ vatSys Toolbox contains the code that many vatSys plugins need. It has these fea
 
 Integrations:
 
+- **[Hosting](#hosting):** Start and stop your plugin while vatSys runs, with the vatSys Plugin Host (in the `vatSysToolbox.Hosting` package).
 - **[MediatR](#mediatr):** Handle the messages from other plugins with MediatR (in the `vatSysToolbox.MediatR` package).
 
 ## Installation
@@ -286,6 +287,50 @@ var configurationFilePath = ConfigurationLocator.LocateConfigurationFile(this, "
 WPF content in vatSys has the correct scale only if Windows runs vatSys as a DPI-unaware application. Call `DpiAwareness.EnsureDpiAwareness()` when your plugin starts. This method sets the Windows compatibility setting for `vatSys.exe`. If the setting changes, the method restarts vatSys.
 
 ## Integrations
+
+### Hosting
+
+The `vatSysToolbox.Hosting` package makes a plugin that the [vatSys Plugin Host](source/vatSysPluginHost) can load, start, and stop while vatSys runs. Add the package to your plugin project:
+
+```shell
+dotnet add package vatSysToolbox.Hosting
+```
+
+Implement `IHostedPlugin`, and mark the class with `HostedPluginAttribute`. The class must have a public constructor that has no parameters.
+
+```csharp
+[HostedPlugin("dev.example.my-plugin")]
+public class MyPlugin : IHostedPlugin
+{
+    public void ConfigurePlugin(IServiceCollection services)
+    {
+        services
+            .AddWindowManager()
+            .AddPluginMessenger("dev.example.my-plugin");
+    }
+
+    public Task StartAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken) { ... }
+
+    public Task StopAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken) { ... }
+}
+```
+
+Each start uses a new instance of the class and a new service collection. The service collection already contains:
+
+- The logging services. The logs show in the Plugin Manager.
+- `IErrorReporter`, with the plugin ID as the name.
+- `HostedPluginContext`, which gives the plugin ID and the path of the plugin assembly.
+
+The plugin host calls `ConfigurePlugin`, then `StartAsync`, and then `StopAsync`. After the stop, it disposes the service provider. It calls all the methods on the UI thread.
+
+`StopAsync` must undo all that `StartAsync` did. For example, close the windows, remove the menu items, remove the Harmony patches, and unsubscribe from the static events (such as `MMI.SelectedTrackChanged` and `Application.Idle`). If it does not, the old build continues to run at the same time as the new build.
+
+#### Notes
+
+- .NET Framework cannot unload an assembly. The plugin host loads the assemblies from bytes, so that the files are not locked. The assemblies stay in memory until vatSys closes. Thus, each load uses more memory.
+- An assembly that is loaded from bytes has no location. Use `HostedPluginContext.AssemblyPath`, and not `Assembly.Location`. `ConfigurationLocator` uses `Assembly.Location`, thus it does not work in a hosted plugin.
+- The plugin host finds the types by their full names. Do not rename the toolbox namespaces when you merge the toolbox into your plugin.
+- When vatSys closes, the plugin host calls `StopAsync`, but it does not wait for it.
 
 ### MediatR
 

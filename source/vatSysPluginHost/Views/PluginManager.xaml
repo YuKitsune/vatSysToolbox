@@ -1,0 +1,101 @@
+<UserControl x:Class="vatSysPluginHost.Views.PluginManager"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:vatSysPluginHost"
+             xmlns:viewModels="clr-namespace:vatSysPluginHost.ViewModels"
+             xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=viewModels:PluginManagerViewModel, IsDesignTimeCreatable=True}"
+             d:DesignHeight="400" d:DesignWidth="700"
+             Background="{toolbox:VatSysColour WindowBackground}"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/vatSysToolbox;component/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <DataTemplate x:Key="PluginTemplate" DataType="viewModels:PluginItemViewModel">
+                <Border x:Name="ItemBorder" Padding="4" ToolTip="{Binding AssemblyPath}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <!-- Read-only properties, thus the runs must not use the default two-way binding -->
+                            <TextBlock Style="{StaticResource GenericTextStyle}" TextTrimming="CharacterEllipsis">
+                                <Run Text="{Binding Id, Mode=OneWay}" />
+                                <Run Text="{Binding Version, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource GenericTextStyle}"
+                                       Text="{Binding FileName}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Style="{StaticResource GenericTextStyle}" Text="{Binding State}" />
+                        </StackPanel>
+
+                        <Button Grid.Column="1"
+                                Style="{StaticResource ButtonBaseStyle}"
+                                Content="{Binding StartOrStopText}"
+                                Command="{Binding StartOrStopCommand}"
+                                Width="60"
+                                Height="24"
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- The list box item has no selection colour. Thus, the template shows the selection. -->
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                        <Setter TargetName="ItemBorder" Property="Background" Value="{toolbox:VatSysColour WindowButtonDepressed}" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+
+            <DataTemplate x:Key="LogEntryTemplate" DataType="local:LogEntry">
+                <TextBlock Style="{StaticResource GenericTextStyle}"
+                           Text="{Binding Text}"
+                           TextWrapping="Wrap"
+                           Margin="4,1" />
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="4">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- The loaded plugins -->
+        <Grid Grid.Column="0" Margin="0,0,4,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ListBox Grid.Row="0"
+                     ItemsSource="{Binding Plugins}"
+                     SelectedItem="{Binding SelectedPlugin}"
+                     ItemTemplate="{StaticResource PluginTemplate}" />
+
+            <Button Grid.Row="1"
+                    Style="{StaticResource ButtonBaseStyle}"
+                    Content="Add Plugin"
+                    Command="{Binding AddPluginCommand}"
+                    Height="24"
+                    Margin="0,4,0,0" />
+        </Grid>
+
+        <!-- The log of the selected plugin -->
+        <ListBox x:Name="LogList"
+                 Grid.Column="1"
+                 ItemsSource="{Binding LogEntries}"
+                 ItemTemplate="{StaticResource LogEntryTemplate}" />
+    </Grid>
+</UserControl>
