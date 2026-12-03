@@ -99,8 +99,9 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
 
+        <!-- The line height comes from the font size of the button, so that a button with a larger font has taller lines -->
         <Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
-        <Setter Property="TextBlock.LineHeight" Value="{Binding Source={x:Static local:VatSysFont.Size}, Converter={StaticResource FontSizeToLineHeightConverter}}" />
+        <Setter Property="TextBlock.LineHeight" Value="{Binding FontSize, RelativeSource={RelativeSource Self}, Converter={StaticResource FontSizeToLineHeightConverter}}" />
         <Setter Property="TextBlock.TextAlignment" Value="Center" />
 
         <Setter Property="Template" Value="{StaticResource RaisedButtonTemplate}" />
