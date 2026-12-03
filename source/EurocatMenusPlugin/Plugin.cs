@@ -138,7 +138,6 @@ public class Plugin : IPlugin
         // their messages, thus make them before the messenger starts.
         _ = new CpdlcShim(vatSysMenu, menuEvents, messenger, vatSysMessenger, guiInvoker);
         _ = new MaestroShim(vatSysMenu, messenger, guiInvoker);
-        _ = new AtisShim(vatSysMenu, messenger, guiInvoker);
 
         // The built-in message handlers, the Strip Setup window, and full screen also subscribe to their messages
         _ = new BuiltInMessageHandlers(vatSysMenu, menuBar, messenger, guiInvoker);

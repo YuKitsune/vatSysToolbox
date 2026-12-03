@@ -26,17 +26,6 @@ public class VatSysMenu(MenuStrip menuStrip, IErrorReporter errorReporter)
     }
 
     /// <summary>
-    /// Gets a menu item that a plugin added to a vatSys menu item. Gives <c>null</c> if the plugin is not loaded.
-    /// </summary>
-    /// <param name="parentName">The name of the vatSys menu item that contains the plugin menu item.</param>
-    /// <param name="text">The text of the plugin menu item.</param>
-    public ToolStripMenuItem? FindPluginItem(string parentName, string text)
-    {
-        var parent = menuStrip.Items.Find(parentName, searchAllChildren: true).OfType<ToolStripMenuItem>().FirstOrDefault();
-        return parent?.DropDownItems.OfType<ToolStripMenuItem>().FirstOrDefault(item => item.Text == text);
-    }
-
-    /// <summary>
     /// Gets the top-level menu item that vatSys makes for a custom plugin category (for example, <c>CPDLC</c>).
     /// Gives <c>null</c> if the plugin is not loaded.
     /// </summary>

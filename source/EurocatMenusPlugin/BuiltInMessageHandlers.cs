@@ -1,3 +1,4 @@
+using System.Windows.Forms;
 using vatSysToolbox.Messaging;
 using vatSysToolbox.Windows;
 
@@ -24,6 +25,7 @@ public class BuiltInMessageHandlers
     const string OpenFlightPlanWindowMessage = "dev.eoinmotherway.eurocatmenus.open-flight-plan-window";
     const string ToggleLateralConflictToolMessage = "dev.eoinmotherway.eurocatmenus.toggle-lateral-conflict-tool";
     const string OpenSelcalWindowMessage = "dev.eoinmotherway.eurocatmenus.open-selcal-window";
+    const string OpenAtisEditorMessage = "dev.eoinmotherway.eurocatmenus.open-atis-editor";
 
     // The names of the vatSys menu items
     const string DisplaySettingsItem = "displayToolStripMenuItem1";
@@ -39,6 +41,10 @@ public class BuiltInMessageHandlers
 
     // Opens the SELCAL window for the selected aircraft. vatSys does this only when it is connected as a controller.
     const string SelcalItem = "sELCALToolStripMenuItem";
+
+    // Opens the vatSys ATIS Editor, or closes it if it is open
+    const string AtisEditorItem = "editorToolStripMenuItem";
+    const string AtisEditorWindowTypeName = "ATISEditorWindow";
 
     readonly IPluginMessenger _messenger;
     readonly IGuiInvoker _guiInvoker;
@@ -64,6 +70,20 @@ public class BuiltInMessageHandlers
         Handle(OpenFlightPlanWindowMessage, () => vatSysMenu.Click(FlightPlanItem));
         Handle(ToggleLateralConflictToolMessage, () => vatSysMenu.Click(ConflictAreaItem));
         Handle(OpenSelcalWindowMessage, () => vatSysMenu.Click(SelcalItem));
+        Handle(OpenAtisEditorMessage, () => OpenAtisEditor(vatSysMenu));
+    }
+
+    // The vatSys menu item closes the ATIS Editor if it is open. Thus, if the editor is open, bring it to the front.
+    static void OpenAtisEditor(VatSysMenu vatSysMenu)
+    {
+        var atisEditorWindow = Application.OpenForms
+            .Cast<Form>()
+            .FirstOrDefault(form => form.GetType().Name == AtisEditorWindowTypeName && form.Visible);
+
+        if (atisEditorWindow is null)
+            vatSysMenu.Click(AtisEditorItem);
+        else
+            atisEditorWindow.Activate();
     }
 
     // The messenger receives the messages on a background thread. Thus, do the action on the UI thread. The GUI invoker

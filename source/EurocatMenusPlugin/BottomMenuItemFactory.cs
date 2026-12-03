@@ -25,7 +25,6 @@ public class BottomMenuItemFactory(
     const string MapsItem = "mapsToolStripMenuItem";
     const string InfoItem = "aISToolStripMenuItem";
     const string FindItem = "findToolStripMenuItem";
-    const string WindowsItem = "windowsToolStripMenuItem";
     const string AtisItem = "aTISToolStripMenuItem";
     const string AtisRequestItem = "requestToolStripMenuItem";
     const string MessagesItem = "messagesToolStripMenuItem";
@@ -35,10 +34,6 @@ public class BottomMenuItemFactory(
 
     // In the vatSys ATIS menu, the online ATIS stations come after this separator
     const string AtisStationsSeparator = "toolStripSeparator4";
-
-    // The menu items of other plugins
-    // TODO: Use the messaging system to open the windows of other plugins, and not their menu items.
-    const string AtisEditorText = "ATIS Editor";
 
     /// <summary>
     /// Makes the items. If an item is not correct, reports an error and does not make that item.
@@ -122,10 +117,8 @@ public class BottomMenuItemFactory(
 
             // The online ATIS stations, the private message recipients, the unread messages, and the open arrival lists
             // change. Thus, get these items each time that the menu opens.
-            case "atis-menu":
-                return () => GetAtisMenuItems(includeEditor: true);
-            case "atis-menu-no-editor":
-                return () => GetAtisMenuItems(includeEditor: false);
+            case "atis-list":
+                return GetAtisListItems;
             case "messages-menu":
                 return GetMessagesMenuItems;
             case "arrival-list-menu":
@@ -147,9 +140,9 @@ public class BottomMenuItemFactory(
             new Dictionary<string, PopupMenuItem> { [FindItem] = findItem });
     }
 
-    // Edit opens the ATIS Editor. View has Request, which opens an ATIS window for an airport, and the online ATIS
-    // stations, which are the same as in the vatSys ATIS menu. Without the editor, the menu has only the items of View.
-    IReadOnlyList<PopupMenuItem> GetAtisMenuItems(bool includeEditor)
+    // Request, which opens an ATIS window for an airport, and the online ATIS stations, which are the same as in the
+    // vatSys ATIS menu
+    IReadOnlyList<PopupMenuItem> GetAtisListItems()
     {
         try
         {
@@ -170,18 +163,7 @@ public class BottomMenuItemFactory(
                 .Where(item => item.Available)
                 .Select(item => vatSysMenu.GetPopupMenuItem(item));
 
-            if (!includeEditor)
-                return [requestItem, ..stationItems];
-
-            var atisEditorItem = vatSysMenu.FindPluginItem(WindowsItem, AtisEditorText);
-            return
-            [
-                new PopupMenuItem(
-                    "Edit",
-                    () => Run(() => ClickPluginItem(atisEditorItem)),
-                    isEnabled: atisEditorItem is not null),
-                new PopupMenuItem("View", children: [requestItem, ..stationItems])
-            ];
+            return [requestItem, ..stationItems];
         }
         catch (Exception ex)
         {
@@ -211,14 +193,6 @@ public class BottomMenuItemFactory(
             errorReporter.ReportError(ex);
             return [];
         }
-    }
-
-    static void ClickPluginItem(ToolStripMenuItem? item)
-    {
-        if (item is null)
-            throw new InvalidOperationException("The plugin is not loaded");
-
-        item.PerformClick();
     }
 
     // The button flashes while there are new messages

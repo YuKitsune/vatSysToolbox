@@ -24,8 +24,7 @@
 #                       Built-in menus:
 #                         builtin/map-menu             The vatSys maps.
 #                         builtin/info-menu            The vatSys Info menu.
-#                         builtin/atis-menu            Edit (the ATIS Editor plugin) and View.
-#                         builtin/atis-menu-no-editor  The items of View: Request, and the online ATIS stations.
+#                         builtin/atis-list            Request, and the online ATIS stations.
 #                         builtin/messages-menu        The vatSys Messages menu. The button flashes while there are
 #                                                      new messages.
 #                         builtin/arrival-list-menu    The vatSys Windows, Arrival List menu. New opens an arrival
@@ -80,6 +79,7 @@
 #     dev.eoinmotherway.eurocatmenus.toggle-full-screen
 #     dev.eoinmotherway.eurocatmenus.toggle-lateral-conflict-tool
 #     dev.eoinmotherway.eurocatmenus.open-selcal-window
+#     dev.eoinmotherway.eurocatmenus.open-atis-editor  Opens the vatSys ATIS Editor. If it is open, brings it to the front.
 
 bottomMenu:
   # The items send messages to this plugin, so that other plugins can do the same actions
@@ -263,15 +263,14 @@ bottomMenu:
   - type: menu
     text: ATIS
     items:
-      # The ATIS plugin will handle this message. Until then, the ATIS shim in this plugin handles it. Thus, the
-      # recipient is this plugin.
+      # This button needs the ATIS Editor plugin 4.7 or later
       - type: button
         text: Editor
-        recipient: dev.eoinmotherway.eurocatmenus
+        recipient: com.badvectors.atisplugin
         messageType: com.badvectors.atisplugin.open-atis-editor
       - type: menu
         text: View
-        items: builtin/atis-menu-no-editor # A separate builtin/atis-menu exists that includes the default ATIS editor.
+        items: builtin/atis-list
 
   - type: menu
     text: MSG
