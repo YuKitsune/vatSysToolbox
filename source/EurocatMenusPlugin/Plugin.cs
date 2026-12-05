@@ -7,6 +7,7 @@ using EurocatMenusPlugin.ViewModels;
 using EurocatMenusPlugin.Views;
 using Microsoft.Extensions.DependencyInjection;
 using vatsys;
+using vatsys.Plugin;
 using vatSysToolbox;
 using vatSysToolbox.Hosting;
 using vatSysToolbox.Infrastructure;
