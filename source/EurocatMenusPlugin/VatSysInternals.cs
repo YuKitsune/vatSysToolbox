@@ -8,9 +8,10 @@ namespace EurocatMenusPlugin;
 /// The vatSys state that the vatSys menu bar uses, but that vatSys does not make public.
 /// </summary>
 /// <remarks>
-/// These members are private or internal in vatSys. Thus, this class uses reflection.
+/// These members are private or internal in vatSys. Thus, this class uses reflection. Dispose it to unsubscribe from
+/// the Air windows.
 /// </remarks>
-public class VatSysInternals(Form mainForm)
+public class VatSysInternals(Form mainForm) : IDisposable
 {
     const string AsdControlName = "ASD";
     const string AirWindowTypeName = "ASDWindow";
@@ -87,6 +88,17 @@ public class VatSysInternals(Form mainForm)
         airWindow.Activated -= AirWindow_Activated;
         airWindow.FormClosed -= AirWindow_FormClosed;
         _airWindows.Remove(airWindow);
+    }
+
+    public void Dispose()
+    {
+        foreach (var airWindow in _airWindows)
+        {
+            airWindow.Activated -= AirWindow_Activated;
+            airWindow.FormClosed -= AirWindow_FormClosed;
+        }
+
+        _airWindows.Clear();
     }
 
     /// <summary>

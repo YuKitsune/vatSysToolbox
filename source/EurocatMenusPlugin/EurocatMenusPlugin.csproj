@@ -20,6 +20,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\vatSysToolbox\vatSysToolbox.csproj" />
+      <ProjectReference Include="..\vatSysToolbox.Hosting\vatSysToolbox.Hosting.csproj" />
     </ItemGroup>
 
     <ItemGroup>
@@ -43,7 +44,6 @@
     <ItemGroup>
         <Reference Include="PresentationCore" />
         <Reference Include="PresentationFramework" />
-        <Reference Include="System.ComponentModel.Composition" />
         <Reference Include="System.Drawing" />
         <Reference Include="vatSys">
             <HintPath>$(VatSysPath)\bin\vatSys.exe</HintPath>

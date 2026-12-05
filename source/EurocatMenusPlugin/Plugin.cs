@@ -1,4 +1,4 @@
-using System.ComponentModel.Composition;
+using System.IO;
 using System.Windows.Forms;
 using CommunityToolkit.Mvvm.Messaging;
 using EurocatMenusPlugin.Configuration;
@@ -7,26 +7,37 @@ using EurocatMenusPlugin.ViewModels;
 using EurocatMenusPlugin.Views;
 using Microsoft.Extensions.DependencyInjection;
 using vatsys;
-using vatsys.Plugin;
 using vatSysToolbox;
-using vatSysToolbox.Extensions;
+using vatSysToolbox.Hosting;
 using vatSysToolbox.Infrastructure;
 using vatSysToolbox.Messaging;
 using vatSysToolbox.Windows;
 
 namespace EurocatMenusPlugin;
 
-[Export(typeof(IPlugin))]
-public class Plugin : IPlugin
+/// <summary>
+/// Replaces the vatSys menu bar with the Eurocat menus.
+/// </summary>
+/// <remarks>
+/// Only the vatSys Plugin Host can load this plugin. vatSys cannot load it.
+/// </remarks>
+[HostedPlugin(MailboxName)]
+public class Plugin : IHostedPlugin
 {
 #if DEBUG
+    /// <summary>
+    /// The name of the directory in Profile\Plugins\Configs that can contain the configuration file.
+    /// </summary>
     public const string Name = "Eurocat Menus - Debug";
 #else
+    /// <summary>
+    /// The name of the directory in Profile\Plugins\Configs that can contain the configuration file.
+    /// </summary>
     public const string Name = "Eurocat Menus";
 #endif
 
     /// <summary>
-    /// The name that other plugins use to send messages to this plugin.
+    /// The name that other plugins use to send messages to this plugin. It is also the ID of the plugin.
     /// </summary>
     public const string MailboxName = "dev.eoinmotherway.eurocatmenus";
 
@@ -41,39 +52,53 @@ public class Plugin : IPlugin
     // The key of the vatSys main form in Application.OpenForms
     const string VatSysMainFormKey = "MainForm";
 
-    readonly IServiceProvider _serviceProvider;
+    // The actions that undo the start, in the opposite sequence of the start
+    readonly Stack<Action> _stopActions = new();
+
+    IServiceProvider _serviceProvider = null!;
 
     // The patch that opens this menu is applied before the menus are added. Thus, the menu is enabled only when the
     // menus show.
-    readonly CallsignMenu _callsignMenu;
+    CallsignMenu _callsignMenu = null!;
 
-    string IPlugin.Name => Name;
+    public void ConfigurePlugin(IServiceCollection services)
+    {
+        services
+            .AddWindowManager()
+            .AddPluginMessenger(MailboxName);
+    }
 
-    public Plugin()
+    public Task StartAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
         DpiAwareness.EnsureDpiAwareness();
 
-        _serviceProvider = new ServiceCollection()
-            .AddLogging()
-            .AddErrorReporter(Name)
-            .AddWindowManager()
-            .AddPluginMessenger(MailboxName)
-            .BuildServiceProvider();
+        _serviceProvider = serviceProvider;
 
         var errorReporter = _serviceProvider.GetRequiredService<IErrorReporter>();
         _callsignMenu = new CallsignMenu(errorReporter);
         try
         {
             VatSysPatches.Apply(errorReporter, _callsignMenu);
+            _stopActions.Push(VatSysPatches.Remove);
         }
         catch (Exception ex)
         {
             errorReporter.ReportError(ex, "Cannot send the vatSys events. The menus do not show the changes.");
         }
 
-        // vatSys loads the plugins while it creates the main form. The main form is ready only after the message
-        // loop starts, thus replace the menu bar when the message loop is idle for the first time.
+        // Replace the menu bar when the message loop is idle, so that the click that started the plugin is complete
         Application.Idle += OnFirstIdle;
+        _stopActions.Push(() => Application.Idle -= OnFirstIdle);
+
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
+    {
+        while (_stopActions.Count > 0)
+            _stopActions.Pop()();
+
+        return Task.CompletedTask;
     }
 
     void OnFirstIdle(object sender, EventArgs e)
@@ -107,13 +132,17 @@ public class Plugin : IPlugin
         var vatSysMenu = new VatSysMenu(
             mainForm.MainMenuStrip ?? throw new InvalidOperationException("Cannot find the vatSys menu bar"),
             errorReporter);
+
         var vatSysInternals = new VatSysInternals(mainForm);
+        _stopActions.Push(vatSysInternals.Dispose);
+
         var menuBar = new MenuBarLayout(mainForm);
 
         var menuEvents = new MenuEvents(messenger, guiInvoker, errorReporter);
 
         // Make this before the menus are added, so that it sends the event when the vatSys menu bar is hidden
         var builtInEvents = new BuiltInEvents(menuEvents, menuBar, guiInvoker);
+        _stopActions.Push(builtInEvents.Dispose);
 
         var vatSysMessenger = WeakReferenceMessenger.Default;
         var topMenuViewModel = new TopMenuViewModel(
@@ -123,6 +152,7 @@ public class Plugin : IPlugin
             vatSysMessenger,
             guiInvoker,
             errorReporter);
+        _stopActions.Push(topMenuViewModel.Dispose);
 
         // The toggle buttons subscribe to their events. Thus, start the messenger after the items are made.
         var bottomMenuItemFactory = new BottomMenuItemFactory(
@@ -131,11 +161,14 @@ public class Plugin : IPlugin
             menuEvents,
             messenger,
             errorReporter);
+        _stopActions.Push(bottomMenuItemFactory.Dispose);
+
         var bottomMenuItems = bottomMenuItemFactory.CreateItems(configuration.BottomMenu);
         var bottomMenuViewModel = new BottomMenuViewModel(bottomMenuItems);
 
         // The shims do the work of other plugins until those plugins handle their own messages. They subscribe to
-        // their messages, thus make them before the messenger starts.
+        // their messages, thus make them before the messenger starts. The service provider disposes the messenger when
+        // the plugin stops.
         _ = new CpdlcShim(vatSysMenu, menuEvents, messenger, vatSysMessenger, guiInvoker);
         _ = new MaestroShim(vatSysMenu, messenger, guiInvoker);
         _ = new AtisShim(vatSysMenu, messenger, guiInvoker);
@@ -143,12 +176,15 @@ public class Plugin : IPlugin
         // The built-in message handlers, the Strip Setup window, and full screen also subscribe to their messages
         _ = new BuiltInMessageHandlers(vatSysMenu, menuBar, messenger, guiInvoker);
         _ = new StripSetupWindow(vatSysMenu, menuEvents, messenger, vatSysMessenger, guiInvoker);
-        _ = new FullScreenMode(mainForm, menuEvents, messenger, guiInvoker);
+
+        var fullScreenMode = new FullScreenMode(mainForm, menuEvents, messenger, guiInvoker);
+        _stopActions.Push(fullScreenMode.Dispose);
 
         messenger.Start();
         builtInEvents.SendCurrentState();
 
         menuBar.AddMenus(new TopMenu(topMenuViewModel), new BottomMenu(bottomMenuViewModel));
+        _stopActions.Push(menuBar.RemoveMenus);
 
         // When the menus are hidden, use the built-in aircraft menu
         _callsignMenu.IsEnabled = menuBar.AreMenusVisible;
@@ -168,13 +204,14 @@ public class Plugin : IPlugin
         });
 
         Application.AddMessageFilter(doubleAltPressFilter);
+        _stopActions.Push(() => Application.RemoveMessageFilter(doubleAltPressFilter));
 
         AddShowMenusItem(menuBar, errorReporter);
         AddToggleMenusItem(menuBar, errorReporter);
     }
 
     // Shows or hides the menus from the vatSys Windows menu. The check mark shows if the menus show.
-    static void AddToggleMenusItem(MenuBarLayout menuBar, IErrorReporter errorReporter)
+    void AddToggleMenusItem(MenuBarLayout menuBar, IErrorReporter errorReporter)
     {
         var item = new ToolStripMenuItem(ToggleMenusItemText) { Checked = menuBar.AreMenusVisible };
         menuBar.AreMenusVisibleChanged += (_, _) => item.Checked = menuBar.AreMenusVisible;
@@ -191,14 +228,11 @@ public class Plugin : IPlugin
             }
         };
 
-        MMI.AddCustomMenuItem(new CustomToolStripMenuItem(
-            CustomToolStripMenuItemWindowType.Main,
-            CustomToolStripMenuItemCategory.Windows,
-            item));
+        AddMenuItem(CustomToolStripMenuItemCategory.Windows, item);
     }
 
     // When the menus are hidden, the vatSys menu bar shows. This item shows the menus again.
-    static void AddShowMenusItem(MenuBarLayout menuBar, IErrorReporter errorReporter)
+    void AddShowMenusItem(MenuBarLayout menuBar, IErrorReporter errorReporter)
     {
         var item = new ToolStripMenuItem(ShowMenusItemText);
         item.Click += (_, _) =>
@@ -214,18 +248,27 @@ public class Plugin : IPlugin
             }
         };
 
-        MMI.AddCustomMenuItem(new CustomToolStripMenuItem(
-            CustomToolStripMenuItemWindowType.Main,
-            CustomToolStripMenuItemCategory.Settings,
-            item));
+        AddMenuItem(CustomToolStripMenuItemCategory.Settings, item);
+    }
+
+    void AddMenuItem(CustomToolStripMenuItemCategory category, ToolStripMenuItem item)
+    {
+        MMI.AddCustomMenuItem(new CustomToolStripMenuItem(CustomToolStripMenuItemWindowType.Main, category, item));
+
+        // vatSys has no method to remove a custom menu item. Thus, remove it from the menu that vatSys put it in.
+        _stopActions.Push(() =>
+        {
+            item.Owner?.Items.Remove(item);
+            item.Dispose();
+        });
     }
 
     // If the configuration cannot be read, the bottom menu has no items
-    static MenuConfiguration LoadConfiguration(IErrorReporter errorReporter)
+    MenuConfiguration LoadConfiguration(IErrorReporter errorReporter)
     {
         try
         {
-            return MenuConfigurationLoader.Load();
+            return MenuConfigurationLoader.Load(GetPluginDirectory());
         }
         catch (Exception ex)
         {
@@ -234,7 +277,10 @@ public class Plugin : IPlugin
         }
     }
 
-    public void OnFDRUpdate(FDP2.FDR updated) { }
-
-    public void OnRadarTrackUpdate(RDP.RadarTrack updated) { }
+    // The plugin host loads the assembly from bytes, thus the assembly has no location. The plugin host gives the
+    // path of the file.
+    string GetPluginDirectory()
+    {
+        return Path.GetDirectoryName(_serviceProvider.GetRequiredService<HostedPluginContext>().AssemblyPath);
+    }
 }

@@ -1,4 +1,3 @@
-using System.ComponentModel.Composition;
 using System.Drawing;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -8,9 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 using TagListPlugin.ViewModels;
 using TagListPlugin.Views;
 using vatsys;
-using vatsys.Plugin;
 using vatSysToolbox;
 using vatSysToolbox.Extensions;
+using vatSysToolbox.Hosting;
 using vatSysToolbox.Messaging;
 using vatSysToolbox.Windows;
 
@@ -20,41 +19,39 @@ namespace TagListPlugin;
 /// Shows the quick tags in a list. Other plugins can show the list, and add or remove quick tags, with
 /// <see cref="TagListMessages"/>.
 /// </summary>
-[Export(typeof(IPlugin))]
-public class Plugin : IPlugin
+/// <remarks>
+/// Only the vatSys Plugin Host can load this plugin. vatSys cannot load it.
+/// </remarks>
+[HostedPlugin(MailboxName)]
+public class Plugin : IHostedPlugin
 {
-#if DEBUG
-    public const string Name = "Tag List - Debug";
-#else
-    public const string Name = "Tag List";
-#endif
-
     /// <summary>
-    /// The name that other plugins use to send messages to this plugin.
+    /// The name that other plugins use to send messages to this plugin. It is also the ID of the plugin.
     /// </summary>
     public const string MailboxName = "dev.eoinmotherway.tag-list";
 
     const string WindowKey = "TagList";
     const string WindowTitle = "Tag List";
 
-    readonly IGuiInvoker _guiInvoker;
-    readonly IErrorReporter _errorReporter;
-    readonly IPluginMessenger _messenger;
-    readonly WindowManager _windowManager;
-    readonly ToolStripMenuItem _tagListMenuItem;
+    // The actions that undo the start, in the opposite sequence of the start
+    readonly Stack<Action> _stopActions = new();
 
-    string IPlugin.Name => Name;
+    IGuiInvoker _guiInvoker = null!;
+    IErrorReporter _errorReporter = null!;
+    IPluginMessenger _messenger = null!;
+    WindowManager _windowManager = null!;
+    ToolStripMenuItem _tagListMenuItem = null!;
 
-    public Plugin()
+    public void ConfigurePlugin(IServiceCollection services)
+    {
+        services
+            .AddWindowManager()
+            .AddPluginMessenger(MailboxName);
+    }
+
+    public Task StartAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
         DpiAwareness.EnsureDpiAwareness();
-
-        var serviceProvider = new ServiceCollection()
-            .AddLogging()
-            .AddErrorReporter(Name)
-            .AddWindowManager()
-            .AddPluginMessenger(MailboxName)
-            .BuildServiceProvider();
 
         _guiInvoker = serviceProvider.GetRequiredService<IGuiInvoker>();
         _errorReporter = serviceProvider.GetRequiredService<IErrorReporter>();
@@ -67,7 +64,9 @@ public class Plugin : IPlugin
         // that is not a toggle. The messages come on the UI thread.
         WeakReferenceMessenger.Default.Register<Plugin, TagListOpenedMessage>(this, (plugin, _) => plugin.ShowState(isOpen: true));
         WeakReferenceMessenger.Default.Register<Plugin, TagListClosedMessage>(this, (plugin, _) => plugin.ShowState(isOpen: false));
+        _stopActions.Push(() => WeakReferenceMessenger.Default.UnregisterAll(this));
 
+        // The service provider disposes the messenger when the plugin stops
         _messenger.Subscribe(TagListMessages.Toggle, ToggleTagList);
         _messenger.Subscribe(TagListMessages.AddQuickTag, OpenQuickTagWindow);
         _messenger.Subscribe(TagListMessages.RemoveQuickTag, RemoveSelectedQuickTag);
@@ -78,11 +77,23 @@ public class Plugin : IPlugin
         try
         {
             VatSysPatches.Apply(_errorReporter);
+            _stopActions.Push(VatSysPatches.Remove);
         }
         catch (Exception ex)
         {
             _errorReporter.ReportError(ex, "Cannot send the vatSys events. The Tag List does not show the changes.");
         }
+
+        _stopActions.Push(() => _windowManager.Close(WindowKey));
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
+    {
+        while (_stopActions.Count > 0)
+            _stopActions.Pop()();
+
+        return Task.CompletedTask;
     }
 
     // Adds an item to the vatSys Tools menu. The click occurs on the UI thread.
@@ -106,6 +117,13 @@ public class Plugin : IPlugin
             CustomToolStripMenuItemWindowType.Main,
             CustomToolStripMenuItemCategory.Tools,
             item));
+
+        // vatSys has no method to remove a custom menu item. Thus, remove it from the menu that vatSys put it in.
+        _stopActions.Push(() =>
+        {
+            item.Owner?.Items.Remove(item);
+            item.Dispose();
+        });
 
         return item;
     }
@@ -144,7 +162,7 @@ public class Plugin : IPlugin
             window.ShowDialog();
         });
     }
-    
+
     void RemoveSelectedQuickTag()
     {
         _guiInvoker.InvokeOnGUI(_ =>
@@ -160,7 +178,7 @@ public class Plugin : IPlugin
             MMI.SetTrackState(selectedTrack);
         });
     }
-    
+
     Form CreateQuickTagWindow(RDP.RadarTrack radarTrack)
     {
         const string quickTagWindowTypeName = "vatsys.QuickTagWindow";
@@ -198,8 +216,4 @@ public class Plugin : IPlugin
             _errorReporter.ReportError(ex, "Cannot send the state of the Tag List");
         }
     }
-
-    public void OnFDRUpdate(FDP2.FDR updated) { }
-
-    public void OnRadarTrackUpdate(RDP.RadarTrack updated) { }
 }

@@ -24,10 +24,11 @@ public static class MenuConfigurationLoader
         ["toggle"] = typeof(ToggleItemConfiguration)
     };
 
+    /// <param name="pluginDirectory">The directory of the plugin assembly, which contains the default file.</param>
     /// <exception cref="FileNotFoundException">The file is not in the profile or in the directory of the plugin.</exception>
-    public static MenuConfiguration Load()
+    public static MenuConfiguration Load(string pluginDirectory)
     {
-        var filePath = ConfigurationLocator.LocateConfigurationFile(typeof(Plugin).Assembly, FileName, Plugin.Name);
+        var filePath = ConfigurationLocator.LocateConfigurationFile(pluginDirectory, FileName, Plugin.Name);
 
         var deserializer = new DeserializerBuilder()
             .WithNamingConvention(CamelCaseNamingConvention.Instance)

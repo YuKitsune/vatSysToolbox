@@ -9,9 +9,10 @@ namespace EurocatMenusPlugin;
 /// </summary>
 /// <remarks>
 /// Make this class before the menus are added, so that it sends the event when the vatSys menu bar is hidden. Call
-/// <see cref="SendCurrentState"/> after the items subscribe to the events.
+/// <see cref="SendCurrentState"/> after the items subscribe to the events. Dispose it to unsubscribe from the vatSys
+/// event.
 /// </remarks>
-public class BuiltInEvents
+public class BuiltInEvents : IDisposable
 {
     // The payload is { "mode": "Alpha" }, { "mode": "Time" }, or { "mode": "Level" }
     const string StripSortModeChangedEvent = "dev.eoinmotherway.eurocatmenus.strip-sort-mode-changed";
@@ -23,6 +24,7 @@ public class BuiltInEvents
     const string StripSortModeChangedVatSysEvent = "StripSortModeChanged";
 
     readonly MenuEvents _events;
+    readonly EventHandler _stripSortModeChangedHandler;
 
     public BuiltInEvents(MenuEvents events, MenuBarLayout menuBarLayout, IGuiInvoker guiInvoker)
     {
@@ -33,10 +35,13 @@ public class BuiltInEvents
 
         // vatSys changes the strip sort mode from the Strip Setup window, and when the position changes. Thus, send the
         // event on the UI thread.
-        Reflection.AddStaticEventHandler(
-            typeof(MMI),
-            StripSortModeChangedVatSysEvent,
-            (_, _) => guiInvoker.InvokeOnGUI(_ => SendStripSortMode()));
+        _stripSortModeChangedHandler = (_, _) => guiInvoker.InvokeOnGUI(_ => SendStripSortMode());
+        Reflection.AddStaticEventHandler(typeof(MMI), StripSortModeChangedVatSysEvent, _stripSortModeChangedHandler);
+    }
+
+    public void Dispose()
+    {
+        Reflection.RemoveStaticEventHandler(typeof(MMI), StripSortModeChangedVatSysEvent, _stripSortModeChangedHandler);
     }
 
     /// <summary>
