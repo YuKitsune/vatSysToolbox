@@ -18,8 +18,15 @@
                 <ResourceDictionary Source="/vatSysToolbox;component/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <!--
+                The list box can scroll to the side, thus the items get an unlimited width. The items then go past the
+                right edge, and the text does not wrap. Thus, each item gets the width of the visible area.
+            -->
             <DataTemplate x:Key="PluginTemplate" DataType="viewModels:PluginItemViewModel">
-                <Border x:Name="ItemBorder" Padding="4" ToolTip="{Binding AssemblyPath}">
+                <Border x:Name="ItemBorder"
+                        Padding="4"
+                        ToolTip="{Binding AssemblyPath}"
+                        Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -58,10 +65,12 @@
             </DataTemplate>
 
             <DataTemplate x:Key="LogEntryTemplate" DataType="local:LogEntry">
-                <TextBlock Style="{StaticResource GenericTextStyle}"
-                           Text="{Binding Text}"
-                           TextWrapping="Wrap"
-                           Margin="4,1" />
+                <Border Padding="4,1"
+                        Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+                    <TextBlock Style="{StaticResource GenericTextStyle}"
+                               Text="{Binding Text}"
+                               TextWrapping="Wrap" />
+                </Border>
             </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
