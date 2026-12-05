@@ -44,6 +44,30 @@ public static class ConfigurationLocator
     /// <exception cref="FileNotFoundException">The file is not in one of the directories.</exception>
     public static string LocateConfigurationFile(Assembly pluginAssembly, string fileName, params string[] configDirectoryNames)
     {
+        return LocateConfigurationFile(Path.GetDirectoryName(pluginAssembly.Location), fileName, configDirectoryNames);
+    }
+
+    /// <summary>
+    /// Finds a configuration file. This method searches these directories in this sequence:
+    /// <list type="number">
+    ///     <item>Profile\Plugins\Configs\{configDirectoryName} (for each name in <paramref name="configDirectoryNames"/>)</item>
+    ///     <item>Profile\Plugins\Configs</item>
+    ///     <item>Profile\Plugins</item>
+    ///     <item>Profile</item>
+    ///     <item><paramref name="pluginDirectory"/></item>
+    /// </list>
+    /// </summary>
+    /// <remarks>
+    /// Use this method when the plugin assembly has no location (for example, when the vatSys Plugin Host loads it from
+    /// bytes).
+    /// </remarks>
+    /// <param name="pluginDirectory">The directory that contains the plugin assembly.</param>
+    /// <param name="fileName">The name of the file (for example, <c>Config.json</c>).</param>
+    /// <param name="configDirectoryNames">The names of the plugin directories in Profile\Plugins\Configs.</param>
+    /// <returns>The full path of the file.</returns>
+    /// <exception cref="FileNotFoundException">The file is not in one of the directories.</exception>
+    public static string LocateConfigurationFile(string pluginDirectory, string fileName, params string[] configDirectoryNames)
+    {
         var searchDirectories = new List<string>();
 
         // Search the profile first
@@ -61,9 +85,8 @@ public static class ConfigurationLocator
             ]);
         }
 
-        // Search the assembly directory last
-        var assemblyDirectory = Path.GetDirectoryName(pluginAssembly.Location);
-        searchDirectories.Add(assemblyDirectory);
+        // Search the plugin directory last
+        searchDirectories.Add(pluginDirectory);
 
         foreach (var searchDirectory in searchDirectories)
         {

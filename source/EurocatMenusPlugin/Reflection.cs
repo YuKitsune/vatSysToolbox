@@ -40,6 +40,20 @@ static class Reflection
         addMethod.Invoke(null, [handler]);
     }
 
+    /// <summary>
+    /// Removes a handler from a static event that is not public.
+    /// </summary>
+    public static void RemoveStaticEventHandler(Type type, string name, EventHandler handler)
+    {
+        var eventInfo = type.GetEvent(name, StaticFlags)
+            ?? throw new MissingMemberException(type.Name, name);
+
+        var removeMethod = eventInfo.GetRemoveMethod(nonPublic: true)
+            ?? throw new MissingMemberException(type.Name, name);
+
+        removeMethod.Invoke(null, [handler]);
+    }
+
     public static object? InvokeMethod(object target, string name, params object?[] arguments)
     {
         var method = target.GetType().GetMethod(name, InstanceFlags)

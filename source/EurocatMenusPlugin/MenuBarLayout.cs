@@ -83,6 +83,25 @@ public class MenuBarLayout
     }
 
     /// <summary>
+    /// Removes the menus, and shows the vatSys menu bar and the ASD the same as when the plugin is not loaded. If the
+    /// menus are not added, this method does nothing.
+    /// </summary>
+    public void RemoveMenus()
+    {
+        if (_topMenuHost is null || _bottomMenuHost is null)
+            return;
+
+        HideMenus();
+
+        _mainForm.Controls.Remove(_topMenuHost);
+        _mainForm.Controls.Remove(_bottomMenuHost);
+        _topMenuHost.Dispose();
+        _bottomMenuHost.Dispose();
+        _topMenuHost = null;
+        _bottomMenuHost = null;
+    }
+
+    /// <summary>
     /// Shows the menus, and hides the vatSys menu bar. If the menus show, this method does nothing.
     /// </summary>
     public void ShowMenus()

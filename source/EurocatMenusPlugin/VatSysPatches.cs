@@ -107,6 +107,17 @@ public static class VatSysPatches
             postfix: Patch(nameof(WindowClosedPostfix)));
     }
 
+    /// <summary>
+    /// Removes the patches. Then vatSys does not call the patches of this build of the plugin again, and it opens its
+    /// own aircraft menu.
+    /// </summary>
+    public static void Remove()
+    {
+        new Harmony(HarmonyId).UnpatchAll(HarmonyId);
+        _errorWindow = null;
+        _callsignMenu = null;
+    }
+
     static void PatchDisplaySettings(Harmony harmony, Type type, string methodName)
     {
         harmony.Patch(FindMethod(type, methodName), postfix: Patch(nameof(DisplaySettingsPostfix)));

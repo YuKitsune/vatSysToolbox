@@ -12,14 +12,14 @@ namespace EurocatMenusPlugin;
 /// </summary>
 /// <remarks>
 /// The toggle buttons subscribe to their events. Thus, make the items before the messenger starts. Make the items on
-/// the UI thread.
+/// the UI thread. Dispose the factory to unsubscribe the items from the vatSys menu items.
 /// </remarks>
 public class BottomMenuItemFactory(
     VatSysMenu vatSysMenu,
     VatSysInternals vatSysInternals,
     MenuEvents events,
     IPluginMessenger messenger,
-    IErrorWindow errorWindow)
+    IErrorWindow errorWindow) : IDisposable
 {
     // The names of the vatSys menu items
     const string MapsItem = "mapsToolStripMenuItem";
@@ -34,6 +34,17 @@ public class BottomMenuItemFactory(
 
     // In the vatSys ATIS menu, the online ATIS stations come after this separator
     const string AtisStationsSeparator = "toolStripSeparator4";
+
+    // Remove the handlers that the items added to the vatSys menu items
+    readonly List<Action> _unsubscribeActions = [];
+
+    public void Dispose()
+    {
+        foreach (var unsubscribe in _unsubscribeActions)
+            unsubscribe();
+
+        _unsubscribeActions.Clear();
+    }
 
     /// <summary>
     /// Makes the items. If an item is not correct, reports an error and does not make that item.
@@ -207,7 +218,9 @@ public class BottomMenuItemFactory(
         // vatSys checks its Messages item when a message is received in the System chat, the Controller chat, or a
         // private message. Then the vatSys menu bar flashes the item. Listen to the item, so that the button flashes at
         // once.
-        messagesItem.CheckedChanged += (_, _) => button.IsFlashing = messagesItem.Checked;
+        EventHandler onCheckedChanged = (_, _) => button.IsFlashing = messagesItem.Checked;
+        messagesItem.CheckedChanged += onCheckedChanged;
+        _unsubscribeActions.Add(() => messagesItem.CheckedChanged -= onCheckedChanged);
         return button;
     }
 

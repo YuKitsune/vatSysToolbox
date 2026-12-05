@@ -52,6 +52,15 @@ public static class VatSysPatches
             postfix: Patch(nameof(CorrectedAltitudePostfix)));
     }
 
+    /// <summary>
+    /// Removes the patches. Then vatSys does not call the patches of this build of the plugin again.
+    /// </summary>
+    public static void Remove()
+    {
+        new Harmony(HarmonyId).UnpatchAll(HarmonyId);
+        _errorWindow = null;
+    }
+
     // The names of the parameters must be the same as in the vatSys methods
 
     static void AddQuickTagPostfix(QuickTag qt)

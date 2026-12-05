@@ -9,9 +9,10 @@ namespace EurocatMenusPlugin;
 /// taskbar. vatSys does not have a full screen mode.
 /// </summary>
 /// <remarks>
-/// Make this class before the messenger starts, because it subscribes to its message.
+/// Make this class before the messenger starts, because it subscribes to its message. Dispose it to show the main form
+/// with its border again.
 /// </remarks>
-public class FullScreenMode
+public class FullScreenMode : IDisposable
 {
     const string ToggleMessage = "dev.eoinmotherway.eurocatmenus.toggle-full-screen";
     const string OnEvent = "dev.eoinmotherway.eurocatmenus.full-screen-enabled";
@@ -60,6 +61,12 @@ public class FullScreenMode
 
         _isOn = true;
         _events.Publish(OnEvent);
+    }
+
+    public void Dispose()
+    {
+        if (_isOn)
+            TurnOff();
     }
 
     void TurnOff()

@@ -37,3 +37,11 @@ The plugin sends these messages to all plugins:
 |---|---|
 | `dev.eoinmotherway.tag-list.opened` | The Tag List is shown. |
 | `dev.eoinmotherway.tag-list.closed` | The Tag List is hidden. |
+
+## Plugin Host
+
+Only the [vatSys Plugin Host](../vatSysPluginHost) can load this plugin. vatSys cannot load it. `Plugin` does the work.
+
+To use the plugin, open the Plugin Manager, click **Add Plugin**, select the plugin assembly, and click **Start**.
+
+The `Install` build target puts the plugin in `Profile\HostedPlugins`, and not in `Profile\Plugins`, so that vatSys does not lock its files.

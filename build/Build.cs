@@ -56,6 +56,10 @@ class Build : FalloutBuild
 
     // The plugins. Each name is the name of the project directory, the project, and the assembly.
     static readonly string[] Plugins = ["EurocatMenusPlugin", "TagListPlugin", "vatSysPluginHost"];
+
+    // The plugins that only the vatSys Plugin Host loads. They are installed outside the vatSys plugins directory, so
+    // that vatSys does not load them and lock their files.
+    static readonly string[] HostedPlugins = ["EurocatMenusPlugin", "TagListPlugin"];
     const string HarmonyAssemblyFileName = "0Harmony.dll";
 
     // vatSys paths
@@ -209,13 +213,13 @@ class Build : FalloutBuild
         .Requires(() => ProfileName)
         .Executes(() =>
         {
-            var pluginsDirectory = GetVatSysPluginsDirectory(ProfileName);
             foreach (var plugin in Plugins)
             {
+                var installDirectory = GetInstallDirectory(ProfileName, plugin);
                 AbsolutePath[] pluginDirectories =
                 [
-                    pluginsDirectory / GetPluginDirectoryName(plugin, Configuration.Debug),
-                    pluginsDirectory / GetPluginDirectoryName(plugin, Configuration.Release)
+                    installDirectory / GetPluginDirectoryName(plugin, Configuration.Debug),
+                    installDirectory / GetPluginDirectoryName(plugin, Configuration.Release)
                 ];
 
                 foreach (var pluginDirectory in pluginDirectories)
@@ -233,15 +237,10 @@ class Build : FalloutBuild
         .DependsOn(Uninstall)
         .Executes(() =>
         {
-            var pluginsDirectory = GetVatSysPluginsDirectory(ProfileName);
-            Log.Information("Installing plugins to {TargetDirectory}", pluginsDirectory);
-
-            if (!pluginsDirectory.Exists())
-                pluginsDirectory.CreateDirectory();
-
             foreach (var plugin in Plugins)
             {
-                var pluginDirectory = pluginsDirectory / GetPluginDirectoryName(plugin, Configuration);
+                // CreateOrCleanDirectory also creates the parent directories
+                var pluginDirectory = GetInstallDirectory(ProfileName, plugin) / GetPluginDirectoryName(plugin, Configuration);
                 pluginDirectory.CreateOrCleanDirectory();
                 foreach (var absolutePath in GetPluginBuildOutputDirectory(plugin).GetFiles())
                 {
@@ -412,9 +411,11 @@ class Build : FalloutBuild
         return configuration == Configuration.Debug ? $"{plugin} - Debug" : plugin;
     }
 
-    static AbsolutePath GetVatSysPluginsDirectory(string profileName)
+    // vatSys loads the plugins in Profile\Plugins. The Plugin Manager loads the hosted plugins from Profile\HostedPlugins.
+    static AbsolutePath GetInstallDirectory(string profileName, string plugin)
     {
-        return GetVatSysProfilePath(profileName) / "Plugins";
+        var directoryName = HostedPlugins.Contains(plugin) ? "HostedPlugins" : "Plugins";
+        return GetVatSysProfilePath(profileName) / directoryName;
     }
 
     static AbsolutePath GetVatSysProfilePath(string profileName)

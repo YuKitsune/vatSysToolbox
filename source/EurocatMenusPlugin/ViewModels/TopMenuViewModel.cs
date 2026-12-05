@@ -14,9 +14,10 @@ namespace EurocatMenusPlugin.ViewModels;
 /// <see cref="VatSysPatches"/> sends.
 /// </summary>
 /// <remarks>
-/// Make this class on the UI thread. The messenger keeps only a weak reference to it.
+/// Make this class on the UI thread. The messenger keeps only a weak reference to it. Dispose it to unsubscribe from
+/// the vatSys events.
 /// </remarks>
-public partial class TopMenuViewModel : ObservableObject
+public partial class TopMenuViewModel : ObservableObject, IDisposable
 {
     // The names of the vatSys menu items
     const string ConnectItem = "connectToolStripMenuItem";
@@ -61,6 +62,7 @@ public partial class TopMenuViewModel : ObservableObject
     readonly VatSysMenu _vatSysMenu = null!;
     readonly VatSysInternals _vatSysInternals = null!;
     readonly IClock _clock = null!;
+    readonly IMessenger _vatSysMessenger = null!;
     readonly IGuiInvoker _guiInvoker = null!;
     readonly IErrorWindow _errorWindow = null!;
 
@@ -142,6 +144,7 @@ public partial class TopMenuViewModel : ObservableObject
         _vatSysMenu = vatSysMenu;
         _vatSysInternals = vatSysInternals;
         _clock = clock;
+        _vatSysMessenger = vatSysMessenger;
         _guiInvoker = guiInvoker;
         _errorWindow = errorWindow;
 
@@ -164,23 +167,43 @@ public partial class TopMenuViewModel : ObservableObject
             this,
             (viewModel, _) => viewModel.RefreshSecondWindow());
 
-        // vatSys raises the network events on the network thread
-        Network.Connected += (_, _) => OnGui(RefreshConnection);
-        Network.Disconnected += (_, _) => OnGui(RefreshConnection);
-
-        // vatSys can change the sectors on any thread
-        MMI.SectorsControlledChanged += (_, _) => OnGui(RefreshSectors);
-
-        // The short route probe uses the settings of the selected aircraft. vatSys raises these events on any thread.
-        MMI.SelectedTrackChanged += (_, _) => OnGui(RefreshFunctionalStates);
-        MMI.QuickLookAllChanged += (_, _) => OnGui(RefreshFunctionalStates);
-
-        // vatSys shows these states in its menu bar. vatSys changes these menu items only on the UI thread.
-        vatSysMenu.GetItem(PositionDisplayItem).TextChanged += (_, _) => Run(RefreshPositionName);
-        vatSysMenu.GetItem(AutomaticVisibilityCentersItem).CheckedChanged +=
-            (_, _) => Run(RefreshVisibilityCentersMode);
+        // The vatSys events are static, and the vatSys menu items stay after the plugin stops. Thus, the handlers are
+        // methods, so that Dispose can remove them.
+        Network.Connected += OnConnectionChanged;
+        Network.Disconnected += OnConnectionChanged;
+        MMI.SectorsControlledChanged += OnSectorsChanged;
+        MMI.SelectedTrackChanged += OnFunctionalStatesChanged;
+        MMI.QuickLookAllChanged += OnFunctionalStatesChanged;
+        vatSysMenu.GetItem(PositionDisplayItem).TextChanged += OnPositionNameChanged;
+        vatSysMenu.GetItem(AutomaticVisibilityCentersItem).CheckedChanged += OnVisibilityCentersModeChanged;
 
         Refresh();
+    }
+
+    // vatSys raises the network events on the network thread
+    void OnConnectionChanged(object sender, EventArgs e) => OnGui(RefreshConnection);
+
+    // vatSys can change the sectors on any thread
+    void OnSectorsChanged(object sender, EventArgs e) => OnGui(RefreshSectors);
+
+    // The short route probe uses the settings of the selected aircraft. vatSys raises these events on any thread.
+    void OnFunctionalStatesChanged(object sender, EventArgs e) => OnGui(RefreshFunctionalStates);
+
+    // vatSys shows these states in its menu bar. vatSys changes these menu items only on the UI thread.
+    void OnPositionNameChanged(object sender, EventArgs e) => Run(RefreshPositionName);
+
+    void OnVisibilityCentersModeChanged(object sender, EventArgs e) => Run(RefreshVisibilityCentersMode);
+
+    public void Dispose()
+    {
+        _vatSysMessenger.UnregisterAll(this);
+        Network.Connected -= OnConnectionChanged;
+        Network.Disconnected -= OnConnectionChanged;
+        MMI.SectorsControlledChanged -= OnSectorsChanged;
+        MMI.SelectedTrackChanged -= OnFunctionalStatesChanged;
+        MMI.QuickLookAllChanged -= OnFunctionalStatesChanged;
+        _vatSysMenu.GetItem(PositionDisplayItem).TextChanged -= OnPositionNameChanged;
+        _vatSysMenu.GetItem(AutomaticVisibilityCentersItem).CheckedChanged -= OnVisibilityCentersModeChanged;
     }
 
     public string MainWindowRange
