@@ -151,13 +151,62 @@ Use the `VatSysColour` markup extension to get a colour from the vatSys profile:
 
 `VatSysFont` gives the font of the vatSys windows. `Bevel` gives the brushes and the sizes of the vatSys bevels.
 
-The toolbox also contains these controls: `BeveledBorder`, `BeveledLine`, `Chevron`, `CustomScrollBar`, and `TextInput`.
-
-To keep the mouse cursor in a text box while the text box has the keyboard focus, set `CursorCapture.IsEnabled` on a `TextBox`, or `CapturesCursor` on a `TextInput`. The cursor moves to the center of the text box. Enter, Escape, or a middle-click releases the cursor.
+Most controls get the vatSys style automatically. Text, borders, and scroll viewers need a style key.
 
 ```xml
-<TextBox controls:CursorCapture.IsEnabled="True" />
-<controls:TextInput CapturesCursor="True" />
+<!-- Text. Use GenericTextStyle for window text, and InteractiveTextStyle for text on controls that the user can use. -->
+<TextBlock Style="{StaticResource GenericTextStyle}" Text="Display Levels" />
+<TextBlock Style="{StaticResource InteractiveTextStyle}" Text="Main SCM" />
+
+<!-- Buttons -->
+<Button Content="Enter" />
+<ToggleButton Content="Show" />
+
+<!-- Borders. Also SunkenBorderStyle and OutlineBorderStyle. -->
+<!-- The style sets controls:Bevel.BorderType (Raised, Sunken, or Outline), which draws the bevel as the BorderBrush. -->
+<Border Style="{StaticResource RaisedBorderStyle}" Background="{toolbox:VatSysColour WindowBackground}" Padding="4">
+    <TextBlock Style="{StaticResource GenericTextStyle}" Text="Raised" />
+</Border>
+
+<!-- Separators. Also RaisedSeparatorStyle. -->
+<!-- In a horizontal StackPanel, the line is vertical. In other panels, controls:Bevel.Orientation sets the direction. -->
+<Separator controls:Bevel.Orientation="Vertical" />
+
+<!-- Text boxes -->
+<!-- controls:CursorCapture.IsEnabled keeps the mouse cursor in the text box while it has the keyboard focus. -->
+<TextBox MaxLength="4" controls:CursorCapture.IsEnabled="True" />
+<PasswordBox />
+
+<!-- Check boxes and radio buttons -->
+<CheckBox Content="Main SCM" IsChecked="{Binding ShowMainScm}" />
+<RadioButton GroupName="LabelFont" Content="Small" />
+<RadioButton GroupName="LabelFont" Content="Large" />
+
+<!-- Sliders. The value shows above the thumb. -->
+<Slider Minimum="0" Maximum="5" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Brightness}" />
+
+<!-- Combo boxes -->
+<ComboBox ItemsSource="{Binding Runways}" SelectedItem="{Binding SelectedRunway}" />
+
+<!-- Lists, with the vatSys scroll bar -->
+<ListBox ItemsSource="{Binding Flights}" />
+
+<!-- Scroll viewers, with the vatSys scroll bar -->
+<ScrollViewer Style="{StaticResource CustomScrollViewerStyle}">
+    <ItemsControl ItemsSource="{Binding Strips}" />
+</ScrollViewer>
+
+<!-- Context menus -->
+<TextBlock Text="Right-click">
+    <TextBlock.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="Delete" />
+        </ContextMenu>
+    </TextBlock.ContextMenu>
+</TextBlock>
+
+<!-- Arrows -->
+<controls:Arrow Direction="Right" Foreground="{toolbox:VatSysColour WindowBackground}" />
 ```
 
 ### Background work

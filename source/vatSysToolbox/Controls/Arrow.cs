@@ -5,7 +5,7 @@ using System.Windows.Media;
 namespace vatSysToolbox.Controls;
 
 /// <summary>
-/// The direction that a <see cref="Chevron"/> points to.
+/// The direction that an <see cref="Arrow"/> points to.
 /// </summary>
 public enum Direction
 {
@@ -13,13 +13,13 @@ public enum Direction
 };
 
 /// <summary>
-/// A chevron control with 3D beveled edges. The chevron fills the control.
+/// An arrow control with 3D beveled edges. The arrow fills the control.
 /// </summary>
 /// <remarks>
-/// The chevron is drawn one pixel at a time, the same as vatSys draws its arrows with no anti-aliasing. Thus, the
+/// The arrow is drawn one pixel at a time, the same as vatSys draws its arrows with no anti-aliasing. Thus, the
 /// points reach the edges of the control, and the bevel has the same width on all the edges.
 /// </remarks>
-public class Chevron : Control
+public class Arrow : Control
 {
     /// <summary>
     /// Identifies the <see cref="Direction"/> dependency property.
@@ -28,7 +28,7 @@ public class Chevron : Control
         DependencyProperty.Register(
             nameof(Direction),
             typeof(Direction),
-            typeof(Chevron),
+            typeof(Arrow),
             new FrameworkPropertyMetadata(
                 Direction.Up,
                 FrameworkPropertyMetadataOptions.AffectsRender));
@@ -40,13 +40,13 @@ public class Chevron : Control
         DependencyProperty.Register(
             nameof(BevelWidth),
             typeof(double),
-            typeof(Chevron),
+            typeof(Arrow),
             new FrameworkPropertyMetadata(
-                Bevel.LineWidth / 2,
+                Bevel.LineWidth,
                 FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>
-    /// The direction that the chevron points to. The default is <see cref="Controls.Direction.Up"/>.
+    /// The direction that the arrow points to. The default is <see cref="Controls.Direction.Up"/>.
     /// </summary>
     public Direction Direction
     {
@@ -55,8 +55,8 @@ public class Chevron : Control
     }
 
     /// <summary>
-    /// The width of the bevel, at a right angle to each edge. Use a smaller value for a small chevron, so that the
-    /// center of the chevron shows.
+    /// The width of the bevel, at a right angle to each edge. Use a smaller value for a small arrow, so that the
+    /// center of the arrow shows.
     /// </summary>
     public double BevelWidth
     {
@@ -65,14 +65,14 @@ public class Chevron : Control
     }
 
     /// <summary>
-    /// Makes a chevron that is 9 by 9 pixels.
+    /// Makes an arrow that is 9 by 9 pixels.
     /// </summary>
-    public Chevron()
+    public Arrow()
     {
         Width = 9;
         Height = 9;
 
-        // Put the control on full pixels, so that each pixel of the chevron is on a pixel of the screen
+        // Put the control on full pixels, so that each pixel of the arrow is on a pixel of the screen
         UseLayoutRounding = true;
         RenderOptions.SetEdgeMode(this, EdgeMode.Aliased);
     }
@@ -81,7 +81,7 @@ public class Chevron : Control
     {
         base.OnRender(dc);
 
-        // Draw in the pixels of the screen, and not in WPF units, so that the chevron is correct at all scales
+        // Draw in the pixels of the screen, and not in WPF units, so that the arrow is correct at all scales
         var dpi = VisualTreeHelper.GetDpi(this);
         var pixelSize = new Size(1 / dpi.DpiScaleX, 1 / dpi.DpiScaleY);
         var width = (int) Math.Round(ActualWidth * dpi.DpiScaleX);
@@ -116,24 +116,24 @@ public class Chevron : Control
         return direction switch
         {
             Direction.Up => (
-                new[] { new Point(width / 2.0, 0), new Point(width, height), new Point(0, height) },
-                new[] { Bevel.DarkBrush, Bevel.DarkBrush, Bevel.LightBrush }),
+                [new Point(width / 2.0, 0), new Point(width, height), new Point(0, height)],
+                [Bevel.DarkBrush, Bevel.DarkBrush, Bevel.LightBrush]),
             Direction.Down => (
                 new[] { new Point(0, 0), new Point(width, 0), new Point(width / 2.0, height) },
                 new[] { Bevel.LightBrush, Bevel.DarkBrush, Bevel.LightBrush }),
             Direction.Left => (
-                new[] { new Point(0, height / 2.0), new Point(width, 0), new Point(width, height) },
-                new[] { Bevel.LightBrush, Bevel.DarkBrush, Bevel.DarkBrush }),
+                [new Point(0, height / 2.0), new Point(width, 0), new Point(width, height)],
+                [Bevel.LightBrush, Bevel.DarkBrush, Bevel.DarkBrush]),
             Direction.Right => (
-                new[] { new Point(0, 0), new Point(width, height / 2.0), new Point(0, height) },
-                new[] { Bevel.LightBrush, Bevel.DarkBrush, Bevel.LightBrush }),
+                [new Point(0, 0), new Point(width, height / 2.0), new Point(0, height)],
+                [Bevel.LightBrush, Bevel.DarkBrush, Bevel.LightBrush]),
             _ => throw new NotSupportedException()
         };
     }
 
-    // Gives the pixels of the chevron. Each row (across the chevron) is centered, and gets wider from the point to the
+    // Gives the pixels of the arrow. Each row (across the arrow) is centered, and gets wider from the point to the
     // base. The row at the point is 1 pixel (or 2 pixels if the base has an even number of pixels), and the row at the
-    // base fills the control. Thus, the chevron reaches all the edges of the control.
+    // base fills the control. Thus, the arrow reaches all the edges of the control.
     static IEnumerable<(int X, int Y)> GetPixels(int width, int height, Direction direction)
     {
         var isVertical = direction is Direction.Up or Direction.Down;

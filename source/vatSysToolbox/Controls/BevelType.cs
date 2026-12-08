@@ -1,7 +1,7 @@
 namespace vatSysToolbox.Controls;
 
 /// <summary>
-/// How the edge of a <see cref="BeveledBorder"/> looks.
+/// How the edges of a beveled <see cref="System.Windows.Controls.Border"/> look.
 /// </summary>
 public enum BevelType
 {
@@ -16,8 +16,8 @@ public enum BevelType
     Sunken,
 
     /// <summary>
-    /// A groove around the content: a raised edge outside a sunken edge. The border is two times
-    /// <see cref="BeveledBorder.BorderThickness"/>.
+    /// A groove around the content: a sunken edge outside a raised edge.
+    /// Each edge is half of <see cref="System.Windows.Controls.Border.BorderThickness"/>.
     /// </summary>
     Outline
 }

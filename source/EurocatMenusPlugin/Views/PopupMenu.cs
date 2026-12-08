@@ -13,7 +13,7 @@ namespace EurocatMenusPlugin.Views;
 /// <item>The menu is at least as wide as the button that opens it. It can be wider.</item>
 /// <item>The button that opens the menu is a toggle button. It is on while the menu is open, thus it looks pressed.</item>
 /// <item>
-/// An item with a submenu shows a chevron. A click on the item opens its submenu, and the item looks pressed while the
+/// An item with a submenu shows an arrow. A click on the item opens its submenu, and the item looks pressed while the
 /// submenu is open. Each level can have only one open submenu.
 /// </item>
 /// <item>
@@ -328,7 +328,7 @@ static class PopupMenu
         return button;
     }
 
-    // The header on the left, and the unread count and the chevron on the right
+    // The header on the left, and the unread count and the arrow on the right
     static DockPanel CreateContent(PopupMenuItem item)
     {
         var content = new DockPanel();
@@ -336,10 +336,10 @@ static class PopupMenu
 
         if (item.Children.Count > 0)
         {
-            var chevron = new Chevron();
-            chevron.SetResourceReference(FrameworkElement.StyleProperty, "PopupMenuChevronStyle");
-            DockPanel.SetDock(chevron, Dock.Right);
-            content.Children.Add(chevron);
+            var arrow = new Arrow();
+            arrow.SetResourceReference(FrameworkElement.StyleProperty, "PopupMenuArrowStyle");
+            DockPanel.SetDock(arrow, Dock.Right);
+            content.Children.Add(arrow);
         }
 
         if (item.UnreadCount > 0)

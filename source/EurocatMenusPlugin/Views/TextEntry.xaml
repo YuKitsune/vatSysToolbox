@@ -4,7 +4,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
-             xmlns:controls="clr-namespace:vatSysToolbox.Controls;assembly=vatSysToolbox"
              mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -18,12 +17,10 @@
         The content of a popup with one text box, and an optional title above it.
         The same as the custom period popup in the CPDLC plugin.
     -->
-    <Border Background="{toolbox:VatSysColour WindowBackground}">
-        <controls:BeveledBorder BevelType="Raised" BorderThickness="{x:Static controls:Bevel.BorderThickness}">
-            <StackPanel>
-                <TextBlock x:Name="TitleText" Style="{StaticResource GenericTextStyle}" HorizontalAlignment="Center" Margin="2" />
-                <TextBox x:Name="InputBox" Width="80" Height="24" Margin="2" KeyDown="InputBox_KeyDown" />
-            </StackPanel>
-        </controls:BeveledBorder>
+    <Border Style="{StaticResource RaisedBorderStyle}" Background="{toolbox:VatSysColour WindowBackground}">
+        <StackPanel>
+            <TextBlock x:Name="TitleText" Style="{StaticResource GenericTextStyle}" HorizontalAlignment="Center" Margin="2" />
+            <TextBox x:Name="InputBox" Width="80" Height="24" Margin="2" KeyDown="InputBox_KeyDown" />
+        </StackPanel>
     </Border>
 </UserControl>

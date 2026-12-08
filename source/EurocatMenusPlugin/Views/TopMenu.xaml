@@ -7,7 +7,6 @@
              xmlns:viewModels="clr-namespace:EurocatMenusPlugin.ViewModels"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
-             xmlns:controls="clr-namespace:vatSysToolbox.Controls;assembly=vatSysToolbox"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=viewModels:TopMenuViewModel}"
              Height="96"
@@ -91,11 +90,6 @@
                 <Setter Property="Margin" Value="{StaticResource ItemMargin}" />
             </Style>
 
-            <Style x:Key="SectionSeparatorStyle" TargetType="controls:BeveledLine">
-                <Setter Property="Orientation" Value="Vertical" />
-                <Setter Property="Width" Value="2" />
-            </Style>
-
             <Style x:Key="SectionStyle" TargetType="DockPanel">
                 <Setter Property="Margin" Value="8,4" />
             </Style>
@@ -125,7 +119,7 @@
             <ToggleButton Grid.Row="4" VerticalAlignment="Center" Height="{StaticResource ControlHeight}" MinWidth="112" Click="PositionButton_Click" Content="{Binding PositionName}" />
         </Grid>
 
-        <controls:BeveledLine Style="{StaticResource SectionSeparatorStyle}" />
+        <Separator />
 
         <!-- Visibility Centers and Airspace -->
         <DockPanel Style="{StaticResource SectionStyle}">
@@ -144,7 +138,7 @@
             </Grid>
         </DockPanel>
 
-        <controls:BeveledLine Style="{StaticResource SectionSeparatorStyle}" />
+        <Separator />
 
         <!-- Main Window -->
         <DockPanel Style="{StaticResource SectionStyle}">
@@ -155,7 +149,7 @@
             </StackPanel>
         </DockPanel>
 
-        <controls:BeveledLine Style="{StaticResource SectionSeparatorStyle}" />
+        <Separator />
 
         <!-- Second Window -->
         <DockPanel Style="{StaticResource SectionStyle}">
@@ -166,7 +160,7 @@
             </StackPanel>
         </DockPanel>
 
-        <controls:BeveledLine Style="{StaticResource SectionSeparatorStyle}" />
+        <Separator />
 
         <!-- Display Levels -->
         <DockPanel Style="{StaticResource SectionStyle}">
@@ -181,7 +175,7 @@
             </Grid>
         </DockPanel>
 
-        <controls:BeveledLine Style="{StaticResource SectionSeparatorStyle}" />
+        <Separator />
 
         <!-- SSR Code Filter -->
         <DockPanel Style="{StaticResource SectionStyle}">
@@ -195,7 +189,7 @@
             </StackPanel>
         </DockPanel>
 
-        <controls:BeveledLine Style="{StaticResource SectionSeparatorStyle}" />
+        <Separator />
 
         <!-- Time and Timer -->
         <DockPanel Style="{StaticResource SectionStyle}">
@@ -216,7 +210,7 @@
             </StackPanel>
         </DockPanel>
 
-        <controls:BeveledLine Style="{StaticResource SectionSeparatorStyle}" />
+        <Separator />
 
         <!-- Functional States -->
         <DockPanel Style="{StaticResource SectionStyle}">

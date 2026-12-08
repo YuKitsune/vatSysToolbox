@@ -4,7 +4,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
-             xmlns:controls="clr-namespace:vatSysToolbox.Controls;assembly=vatSysToolbox"
              mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -27,8 +26,11 @@
             <TextBlock x:Name="CallsignText" Style="{StaticResource GenericTextStyle}" HorizontalAlignment="Center" />
         </Border>
 
-        <controls:BeveledBorder BevelType="Outline" BorderThickness="{x:Static controls:Bevel.BorderThickness}">
-            <StackPanel x:Name="ButtonStack" />
-        </controls:BeveledBorder>
+        <!-- vatSys shows only the left edge and the right edge of the outline -->
+        <Border Style="{StaticResource OutlineBorderStyle}" BorderThickness="2,0,2,0">
+            <Border Style="{StaticResource SunkenBorderStyle}">
+                <StackPanel x:Name="ButtonStack" />
+            </Border>
+        </Border>
     </StackPanel>
 </UserControl>

@@ -151,7 +151,7 @@ public partial class CustomScrollBar : UserControl
         {
             // Default thumb when no ScrollViewer
             PART_Thumb.Height = 20;
-            PART_Thumb.Margin = new Thickness(1, 0, 1, 0);
+            PART_Thumb.Margin = new Thickness(0);
             return;
         }
 
@@ -187,7 +187,7 @@ public partial class CustomScrollBar : UserControl
         }
 
         PART_Thumb.Height = thumbHeight;
-        PART_Thumb.Margin = new Thickness(1, thumbPosition, 1, 0);
+        PART_Thumb.Margin = new Thickness(0, thumbPosition, 0, 0);
     }
 
     protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)

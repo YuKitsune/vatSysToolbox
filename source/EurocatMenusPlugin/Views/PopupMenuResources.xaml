@@ -24,12 +24,12 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
 
-    <!-- The content of an item: the header on the left, and the unread count and the chevron on the right -->
+    <!-- The content of an item: the header on the left, and the unread count and the arrow on the right -->
     <Style x:Key="PopupMenuItemContentStyle" TargetType="DockPanel">
         <Setter Property="Margin" Value="4,0" />
     </Style>
 
-    <Style x:Key="PopupMenuChevronStyle" TargetType="controls:Chevron">
+    <Style x:Key="PopupMenuArrowStyle" TargetType="controls:Arrow">
         <Setter Property="Direction" Value="Right" />
         <Setter Property="Margin" Value="8,0,0,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
