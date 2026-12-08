@@ -11,8 +11,8 @@ namespace vatSysToolbox.Windows;
 /// size.
 /// </summary>
 /// <param name="guiInvoker">Opens and closes the windows on the UI thread.</param>
-/// <param name="errorReporter">Reports the exceptions that occur in the windows.</param>
-public class WindowManager(IGuiInvoker guiInvoker, IErrorReporter errorReporter)
+/// <param name="errorWindow">Shows the errors that occur in the windows.</param>
+public class WindowManager(IGuiInvoker guiInvoker, IErrorWindow errorWindow)
 {
     readonly Dictionary<string, VatSysForm> _forms = new();
     readonly Dictionary<string, System.Drawing.Rectangle> _lastBounds = new();
@@ -119,7 +119,7 @@ public class WindowManager(IGuiInvoker guiInvoker, IErrorReporter errorReporter)
     {
         guiInvoker.InvokeOnGUI(mainForm =>
         {
-            var form = new PopupForm(createView, errorReporter, options ?? new PopupOptions());
+            var form = new PopupForm(createView, errorWindow, options ?? new PopupOptions());
             MMI.EnsureWindowVisible(form);
             form.Show(mainForm);
         });
@@ -203,7 +203,7 @@ public class WindowManager(IGuiInvoker guiInvoker, IErrorReporter errorReporter)
         var form = new VatSysForm(
             title,
             createView,
-            errorReporter,
+            errorWindow,
             sizeToContent: options.Size is WindowSize.ContentSize,
             options.CanClose,
             options.CanMinimise,

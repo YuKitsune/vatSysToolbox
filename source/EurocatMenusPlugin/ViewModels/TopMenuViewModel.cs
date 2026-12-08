@@ -62,7 +62,7 @@ public partial class TopMenuViewModel : ObservableObject
     readonly VatSysInternals _vatSysInternals = null!;
     readonly IClock _clock = null!;
     readonly IGuiInvoker _guiInvoker = null!;
-    readonly IErrorReporter _errorReporter = null!;
+    readonly IErrorWindow _errorWindow = null!;
 
     // The SSR code filters that the text boxes show. The text boxes can have a value that is not yet applied
     // (for example, a start code without an end code). Thus, they get new values only when the filter changes.
@@ -137,13 +137,13 @@ public partial class TopMenuViewModel : ObservableObject
         IClock clock,
         IMessenger vatSysMessenger,
         IGuiInvoker guiInvoker,
-        IErrorReporter errorReporter)
+        IErrorWindow errorWindow)
     {
         _vatSysMenu = vatSysMenu;
         _vatSysInternals = vatSysInternals;
         _clock = clock;
         _guiInvoker = guiInvoker;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         // vatSys updates its clock on the UI thread. VatSysPatches reports the exceptions.
         vatSysMessenger.Register<TopMenuViewModel, ClockUpdatedMessage>(
@@ -692,7 +692,7 @@ public partial class TopMenuViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -704,7 +704,7 @@ public partial class TopMenuViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
             return [];
         }
     }

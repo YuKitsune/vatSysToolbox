@@ -17,7 +17,7 @@ static class BeforeCloseEvent
         object sender,
         FormClosingEventArgs e,
         bool canCancel,
-        IErrorReporter errorReporter)
+        IErrorWindow errorWindow)
     {
         if (beforeClose is null)
             return;
@@ -34,7 +34,7 @@ static class BeforeCloseEvent
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, "Could not run the code before the window closes");
+                errorWindow.Show($"Could not run the code before the window closes: {ex.Message}");
             }
         }
 

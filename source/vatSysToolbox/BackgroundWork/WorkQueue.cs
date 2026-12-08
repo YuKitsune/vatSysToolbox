@@ -34,7 +34,7 @@ public class WorkQueue : IAsyncDisposable
     /// </summary>
     public static readonly TimeSpan DefaultStopGracePeriod = TimeSpan.FromSeconds(5);
 
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly ILogger<WorkQueue> _logger;
     readonly IClock _clock;
     readonly TimeSpan _defaultTimeout;
@@ -51,7 +51,7 @@ public class WorkQueue : IAsyncDisposable
     static readonly TimeSpan WaitWarningThreshold = TimeSpan.FromSeconds(2);
     static readonly TimeSpan ExecutionWarningThreshold = TimeSpan.FromSeconds(5);
 
-    /// <param name="errorReporter">Reports the exceptions from the work items.</param>
+    /// <param name="errorWindow">Shows the errors from the work items to the user.</param>
     /// <param name="logger">Logs the warnings for slow work items and work items that time out.</param>
     /// <param name="clock">Measures how long a work item waits in the queue.</param>
     /// <param name="defaultTimeout">
@@ -75,7 +75,7 @@ public class WorkQueue : IAsyncDisposable
     /// the queue are safe to run at the same time.
     /// </param>
     public WorkQueue(
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         ILogger<WorkQueue> logger,
         IClock clock,
         TimeSpan? defaultTimeout = null,
@@ -83,7 +83,7 @@ public class WorkQueue : IAsyncDisposable
         ChannelOptions? channelOptions = null,
         bool abandonTimedOutWork = false)
     {
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _logger = logger;
         _clock = clock;
         _defaultTimeout = defaultTimeout ?? DefaultTimeout;
@@ -272,7 +272,8 @@ public class WorkQueue : IAsyncDisposable
     {
         try
         {
-            _errorReporter.ReportError(ex);
+            _logger.LogError(ex, "A work item failed.");
+            _errorWindow.Show(ex.Message);
         }
         catch
         {

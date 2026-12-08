@@ -21,7 +21,7 @@ public class VatSysForm : BaseForm
     const int SizeGripHeight = 12;
 
     readonly FrameworkElement _view;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
 
     bool ForceClosing { get; set; }
 
@@ -34,8 +34,8 @@ public class VatSysForm : BaseForm
 
     /// <param name="title">The text in the title bar.</param>
     /// <param name="createView">Makes the content of the form. It gets the <see cref="WindowHandle"/>.</param>
-    /// <param name="errorReporter">
-    /// Reports the exceptions that occur in the <see cref="IWindowHandle.BeforeClose"/> handlers, and when the form
+    /// <param name="errorWindow">
+    /// Shows the errors that occur in the <see cref="IWindowHandle.BeforeClose"/> handlers, and when the form
     /// disposes the view model.
     /// </param>
     /// <param name="sizeToContent">
@@ -48,7 +48,7 @@ public class VatSysForm : BaseForm
     public VatSysForm(
         string title,
         Func<IWindowHandle, FrameworkElement> createView,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         bool sizeToContent,
         bool canClose = true,
         bool canMinimise = true,
@@ -62,7 +62,7 @@ public class VatSysForm : BaseForm
         HasSendBackButton = canSendToBack;
         MiddleClickClose = middleClickToClose;
 
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _windowHandle = new WindowHandle(this);
         _view = createView(_windowHandle);
 
@@ -148,12 +148,12 @@ public class VatSysForm : BaseForm
         if (e.Cancel)
             return;
 
-        _windowHandle.RaiseBeforeClose(e, canCancel: !ForceClosing, _errorReporter);
+        _windowHandle.RaiseBeforeClose(e, canCancel: !ForceClosing, _errorWindow);
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         base.OnFormClosed(e);
-        ViewModelDisposer.Dispose(_view, _errorReporter);
+        ViewModelDisposer.Dispose(_view, _errorWindow);
     }
 }

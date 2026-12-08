@@ -9,7 +9,7 @@ public static class BackgroundWorkServiceCollectionExtensionMethods
 {
     /// <summary>
     /// Registers <see cref="WorkQueue"/> and <see cref="IClock"/>.
-    /// The queue uses the registered <see cref="IErrorReporter"/>, or <see cref="NullErrorReporter"/> if no error
+    /// The queue uses the registered <see cref="IErrorWindow"/>, or <see cref="NullErrorWindow"/> if no error
     /// reporter is registered.
     /// </summary>
     /// <param name="services">The service collection to add the services to.</param>
@@ -17,7 +17,7 @@ public static class BackgroundWorkServiceCollectionExtensionMethods
     {
         services.AddClock();
         services.TryAddSingleton(serviceProvider => new WorkQueue(
-            serviceProvider.GetErrorReporterOrDefault(),
+            serviceProvider.GetErrorWindowOrDefault(),
             serviceProvider.GetRequiredService<ILogger<WorkQueue>>(),
             serviceProvider.GetRequiredService<IClock>()));
 

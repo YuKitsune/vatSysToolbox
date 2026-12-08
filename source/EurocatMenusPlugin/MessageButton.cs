@@ -16,18 +16,18 @@ public class MessageButton
 
     readonly ButtonItemConfiguration _configuration;
     readonly IPluginMessenger _messenger;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly MessageContent _content;
 
     /// <exception cref="InvalidOperationException">The configuration has no message type.</exception>
-    public MessageButton(ButtonItemConfiguration configuration, IPluginMessenger messenger, IErrorReporter errorReporter)
+    public MessageButton(ButtonItemConfiguration configuration, IPluginMessenger messenger, IErrorWindow errorWindow)
     {
         if (string.IsNullOrEmpty(configuration.MessageType))
             throw new InvalidOperationException($"The button {configuration.Text} has no message type");
 
         _configuration = configuration;
         _messenger = messenger;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _content = new MessageContent(
             JsonContentType,
             Encoding.UTF8.GetBytes(ToJson(configuration.Payload)?.ToJsonString() ?? "{}"));
@@ -49,7 +49,7 @@ public class MessageButton
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, $"Cannot send the message of the {_configuration.Text} button");
+            _errorWindow.Show($"Cannot send the message of the {_configuration.Text} button: {ex.Message}");
         }
     }
 

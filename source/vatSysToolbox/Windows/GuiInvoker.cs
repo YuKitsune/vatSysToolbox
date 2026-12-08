@@ -66,7 +66,7 @@ public interface IGuiInvoker
 }
 
 /// <inheritdoc cref="IGuiInvoker"/>
-public class GuiInvoker(IErrorReporter errorReporter) : IGuiInvoker
+public class GuiInvoker(IErrorWindow errorWindow) : IGuiInvoker
 {
     const string VatSysMainFormKey = "MainForm";
 
@@ -113,7 +113,7 @@ public class GuiInvoker(IErrorReporter errorReporter) : IGuiInvoker
         {
             try
             {
-                errorReporter.ReportError(ex);
+                errorWindow.Show(ex.Message);
             }
             catch
             {

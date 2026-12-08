@@ -13,7 +13,7 @@ namespace EurocatMenusPlugin;
 /// not the active form. A popup does not become the active form. While the popup is open, it gets all the mouse input,
 /// thus the ASD does not get the mouse moves. A click outside the popup closes it.
 /// </remarks>
-public class CallsignMenu(IErrorReporter errorReporter)
+public class CallsignMenu(IErrorWindow errorWindow)
 {
     /// <summary>
     /// <c>true</c> while the menus show. When the menus are hidden, vatSys opens its aircraft menu.
@@ -160,7 +160,7 @@ public class CallsignMenu(IErrorReporter errorReporter)
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, $"Cannot do {header}");
+                errorWindow.Show($"Cannot do {header}: {ex.Message}");
             }
         });
     }

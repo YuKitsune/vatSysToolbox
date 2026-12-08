@@ -38,7 +38,7 @@ public class Plugin : IPlugin
     const string WindowTitle = "Tag List";
 
     readonly IGuiInvoker _guiInvoker;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly IPluginMessenger _messenger;
     readonly WindowManager _windowManager;
     readonly ToolStripMenuItem _tagListMenuItem;
@@ -51,13 +51,13 @@ public class Plugin : IPlugin
 
         var serviceProvider = new ServiceCollection()
             .AddLogging()
-            .AddErrorReporter(Name)
+            .AddErrorWindow(Name)
             .AddWindowManager()
             .AddPluginMessenger(MailboxName)
             .BuildServiceProvider();
 
         _guiInvoker = serviceProvider.GetRequiredService<IGuiInvoker>();
-        _errorReporter = serviceProvider.GetRequiredService<IErrorReporter>();
+        _errorWindow = serviceProvider.GetRequiredService<IErrorWindow>();
         _messenger = serviceProvider.GetRequiredService<IPluginMessenger>();
         _windowManager = serviceProvider.GetRequiredService<WindowManager>();
 
@@ -77,11 +77,11 @@ public class Plugin : IPlugin
         // vatSys does not send events for the quick tags and the radar tracks. Thus, the patches send the events.
         try
         {
-            VatSysPatches.Apply(_errorReporter);
+            VatSysPatches.Apply(_errorWindow);
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot send the vatSys events. The Tag List does not show the changes.");
+            _errorWindow.Show($"Cannot send the vatSys events: {ex.Message}. The Tag List does not show the changes.");
         }
     }
 
@@ -98,7 +98,7 @@ public class Plugin : IPlugin
             }
             catch (Exception ex)
             {
-                _errorReporter.ReportError(ex);
+                _errorWindow.Show(ex.Message);
             }
         };
 
@@ -116,7 +116,7 @@ public class Plugin : IPlugin
         _windowManager.Toggle(
             WindowKey,
             WindowTitle,
-            windowHandle => new TagList(new TagListViewModel(WeakReferenceMessenger.Default, windowHandle, _guiInvoker, _errorReporter)),
+            windowHandle => new TagList(new TagListViewModel(WeakReferenceMessenger.Default, windowHandle, _guiInvoker, _errorWindow)),
             new WindowOptions { Size = WindowSize.Absolute(300, 300), CanClose = true, CanMinimise = false });
     }
 
@@ -195,7 +195,7 @@ public class Plugin : IPlugin
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot send the state of the Tag List");
+            _errorWindow.Show($"Cannot send the state of the Tag List: {ex.Message}");
         }
     }
 

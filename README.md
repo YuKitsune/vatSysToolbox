@@ -68,25 +68,25 @@ Register the features that your plugin uses in a `ServiceCollection` from `Micro
 ```csharp
 var services = new ServiceCollection()
     .AddLogging()
-    .AddErrorReporter("My Plugin")                // The name that shows with the errors
+    .AddErrorWindow("My Plugin")                  // The name that shows with the errors
     .AddClock()
     .AddWindowManager()
     .AddWorkQueue()
     .AddPluginMessenger("dev.example.my-plugin"); // The mailbox name of your plugin
 ```
 
-If you do not register an error reporter, the other features ignore their errors.
+If you do not register an error window, the other features do not show their errors to the user.
 
 ## Features
 
 In the larger features, **Usage** tells you how to use the feature, and **Notes** has the details that you need only sometimes.
 
-### Error reporting
+### Error window
 
-`IErrorReporter` writes errors to the log, and shows them in the vatSys error window. The error window shows each error message one time each minute at most.
+`IErrorWindow` shows errors to the user in the vatSys error window. The error window shows each message one time each minute at most. It does not write to the log. Use a logger for the information that the developers need.
 
 ```csharp
-errorReporter.ReportError(exception, "Could not load the configuration");
+errorWindow.Show($"Could not load the configuration: {exception.Message}");
 ```
 
 ### Clock

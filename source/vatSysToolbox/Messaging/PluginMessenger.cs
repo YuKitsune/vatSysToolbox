@@ -118,7 +118,7 @@ public sealed class PluginMessenger : IPluginMessenger, IAsyncDisposable
 {
     readonly string _mailboxName;
     readonly IMessageTransport _transport;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly ILogger<PluginMessenger> _logger;
     readonly IMailbox _mailbox;
     readonly BackgroundTask _receiver;
@@ -132,17 +132,17 @@ public sealed class PluginMessenger : IPluginMessenger, IAsyncDisposable
     /// The name of the inbound queue of this plugin. Other plugins use this name to send messages to this plugin.
     /// </param>
     /// <param name="transport">Moves the messages between the plugins.</param>
-    /// <param name="errorReporter">Reports the errors that occur when the messenger receives or handles a message.</param>
+    /// <param name="errorWindow">Shows the errors that occur when the messenger receives or handles a message.</param>
     /// <param name="logger">
     /// Logs the messages that are sent and received, the broadcasts that have no handler, and the replies that have
     /// no request.
     /// </param>
     /// <exception cref="MessagingException">A different plugin uses the same mailbox name.</exception>
-    public PluginMessenger(string mailboxName, IMessageTransport transport, IErrorReporter errorReporter, ILogger<PluginMessenger> logger)
+    public PluginMessenger(string mailboxName, IMessageTransport transport, IErrorWindow errorWindow, ILogger<PluginMessenger> logger)
     {
         _mailboxName = mailboxName;
         _transport = transport;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _logger = logger;
         _mailbox = transport.OpenMailbox(mailboxName);
         _receiver = new BackgroundTask(Receive);
@@ -326,7 +326,8 @@ public sealed class PluginMessenger : IPluginMessenger, IAsyncDisposable
             }
             catch (Exception ex)
             {
-                _errorReporter.ReportError(ex);
+                _logger.LogError(ex, "Could not receive a message");
+                _errorWindow.Show(ex.Message);
             }
         }
     }
@@ -362,7 +363,8 @@ public sealed class PluginMessenger : IPluginMessenger, IAsyncDisposable
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
-                _errorReporter.ReportError(ex, $"Could not handle the message {envelope.Type} from {envelope.Sender}");
+                _logger.LogError(ex, "Could not handle the message {Type} from {Sender}", envelope.Type, envelope.Sender);
+                _errorWindow.Show($"Could not handle the message {envelope.Type} from {envelope.Sender}: {ex.Message}");
             }
         }
     }
@@ -392,7 +394,8 @@ public sealed class PluginMessenger : IPluginMessenger, IAsyncDisposable
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, $"Could not handle the request {request.Type} from {request.Sender}");
+            _logger.LogError(ex, "Could not handle the request {Type} from {Sender}", request.Type, request.Sender);
+            _errorWindow.Show($"Could not handle the request {request.Type} from {request.Sender}: {ex.Message}");
             reply = CreateReply(request, string.Empty, [], ex.Message);
         }
 
@@ -403,7 +406,8 @@ public sealed class PluginMessenger : IPluginMessenger, IAsyncDisposable
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, $"Could not send the reply for the request {request.Type} to {request.Sender}");
+            _logger.LogError(ex, "Could not send the reply for the request {Type} to {Sender}", request.Type, request.Sender);
+            _errorWindow.Show($"Could not send the reply for the request {request.Type} to {request.Sender}: {ex.Message}");
         }
     }
 

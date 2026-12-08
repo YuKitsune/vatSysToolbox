@@ -8,7 +8,7 @@ public static class MessagingServiceCollectionExtensionMethods
 {
     /// <summary>
     /// Registers <see cref="IPluginMessenger"/> and <see cref="IMessageTransport"/>.
-    /// The messenger uses the registered <see cref="IErrorReporter"/>, or <see cref="NullErrorReporter"/> if no error
+    /// The messenger uses the registered <see cref="IErrorWindow"/>, or <see cref="NullErrorWindow"/> if no error
     /// reporter is registered.
     /// </summary>
     /// <param name="services">The service collection to add the services to.</param>
@@ -22,7 +22,7 @@ public static class MessagingServiceCollectionExtensionMethods
         services.TryAddSingleton<IPluginMessenger>(serviceProvider => new PluginMessenger(
             mailboxName,
             serviceProvider.GetRequiredService<IMessageTransport>(),
-            serviceProvider.GetErrorReporterOrDefault(),
+            serviceProvider.GetErrorWindowOrDefault(),
             serviceProvider.GetRequiredService<ILogger<PluginMessenger>>()));
 
         return services;

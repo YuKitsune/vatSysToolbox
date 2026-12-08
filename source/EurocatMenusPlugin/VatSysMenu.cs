@@ -11,7 +11,7 @@ namespace EurocatMenusPlugin;
 /// vatSys does not make the menu items public. Thus, this class finds them by their names. A vatSys update can change
 /// these names. Then this class throws an exception.
 /// </remarks>
-public class VatSysMenu(MenuStrip menuStrip, IErrorReporter errorReporter)
+public class VatSysMenu(MenuStrip menuStrip, IErrorWindow errorWindow)
 {
     // A plugin menu item that has a custom category is in a top-level menu item with this name
     const string PluginCategorySuffix = "MenuItem";
@@ -142,7 +142,7 @@ public class VatSysMenu(MenuStrip menuStrip, IErrorReporter errorReporter)
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Cannot send the text to vatSys");
+            errorWindow.Show($"Cannot send the text to vatSys: {ex.Message}");
         }
     }
 
@@ -155,7 +155,7 @@ public class VatSysMenu(MenuStrip menuStrip, IErrorReporter errorReporter)
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, $"Cannot do {item.Text}");
+            errorWindow.Show($"Cannot do {item.Text}: {ex.Message}");
         }
     }
 }

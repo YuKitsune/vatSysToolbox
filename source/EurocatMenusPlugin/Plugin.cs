@@ -55,20 +55,20 @@ public class Plugin : IPlugin
 
         _serviceProvider = new ServiceCollection()
             .AddLogging()
-            .AddErrorReporter(Name)
+            .AddErrorWindow(Name)
             .AddWindowManager()
             .AddPluginMessenger(MailboxName)
             .BuildServiceProvider();
 
-        var errorReporter = _serviceProvider.GetRequiredService<IErrorReporter>();
-        _callsignMenu = new CallsignMenu(errorReporter);
+        var errorWindow = _serviceProvider.GetRequiredService<IErrorWindow>();
+        _callsignMenu = new CallsignMenu(errorWindow);
         try
         {
-            VatSysPatches.Apply(errorReporter, _callsignMenu);
+            VatSysPatches.Apply(errorWindow, _callsignMenu);
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Cannot send the vatSys events. The menus do not show the changes.");
+            errorWindow.Show($"Cannot send the vatSys events: {ex.Message}. The menus do not show the changes.");
         }
 
         // vatSys loads the plugins while it creates the main form. The main form is ready only after the message
@@ -87,17 +87,17 @@ public class Plugin : IPlugin
         }
         catch (Exception ex)
         {
-            _serviceProvider.GetRequiredService<IErrorReporter>().ReportError(ex, "Cannot replace the vatSys menu bar");
+            _serviceProvider.GetRequiredService<IErrorWindow>().Show($"Cannot replace the vatSys menu bar: {ex.Message}");
         }
     }
 
     void ReplaceMenuBar()
     {
         var guiInvoker = _serviceProvider.GetRequiredService<IGuiInvoker>();
-        var errorReporter = _serviceProvider.GetRequiredService<IErrorReporter>();
+        var errorWindow = _serviceProvider.GetRequiredService<IErrorWindow>();
         var clock = _serviceProvider.GetRequiredService<IClock>();
         var messenger = _serviceProvider.GetRequiredService<IPluginMessenger>();
-        var configuration = LoadConfiguration(errorReporter);
+        var configuration = LoadConfiguration(errorWindow);
 
         // vatSys raises Application.Idle on the UI thread. The message filter must be added on the UI thread, because it
         // only receives the messages of that thread.
@@ -106,11 +106,11 @@ public class Plugin : IPlugin
 
         var vatSysMenu = new VatSysMenu(
             mainForm.MainMenuStrip ?? throw new InvalidOperationException("Cannot find the vatSys menu bar"),
-            errorReporter);
+            errorWindow);
         var vatSysInternals = new VatSysInternals(mainForm);
         var menuBar = new MenuBarLayout(mainForm);
 
-        var menuEvents = new MenuEvents(messenger, guiInvoker, errorReporter);
+        var menuEvents = new MenuEvents(messenger, guiInvoker, errorWindow);
 
         // Make this before the menus are added, so that it sends the event when the vatSys menu bar is hidden
         var builtInEvents = new BuiltInEvents(menuEvents, menuBar, guiInvoker);
@@ -122,7 +122,7 @@ public class Plugin : IPlugin
             clock,
             vatSysMessenger,
             guiInvoker,
-            errorReporter);
+            errorWindow);
 
         // The toggle buttons subscribe to their events. Thus, start the messenger after the items are made.
         var bottomMenuItemFactory = new BottomMenuItemFactory(
@@ -130,7 +130,7 @@ public class Plugin : IPlugin
             vatSysInternals,
             menuEvents,
             messenger,
-            errorReporter);
+            errorWindow);
         var bottomMenuItems = bottomMenuItemFactory.CreateItems(configuration.BottomMenu);
         var bottomMenuViewModel = new BottomMenuViewModel(bottomMenuItems);
 
@@ -162,18 +162,18 @@ public class Plugin : IPlugin
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, "Cannot show or hide the vatSys menu bar");
+                errorWindow.Show($"Cannot show or hide the vatSys menu bar: {ex.Message}");
             }
         });
 
         Application.AddMessageFilter(doubleAltPressFilter);
 
-        AddShowMenusItem(menuBar, errorReporter);
-        AddToggleMenusItem(menuBar, errorReporter);
+        AddShowMenusItem(menuBar, errorWindow);
+        AddToggleMenusItem(menuBar, errorWindow);
     }
 
     // Shows or hides the menus from the vatSys Windows menu. The check mark shows if the menus show.
-    static void AddToggleMenusItem(MenuBarLayout menuBar, IErrorReporter errorReporter)
+    static void AddToggleMenusItem(MenuBarLayout menuBar, IErrorWindow errorWindow)
     {
         var item = new ToolStripMenuItem(ToggleMenusItemText) { Checked = menuBar.AreMenusVisible };
         menuBar.AreMenusVisibleChanged += (_, _) => item.Checked = menuBar.AreMenusVisible;
@@ -186,7 +186,7 @@ public class Plugin : IPlugin
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, "Cannot show or hide the menus");
+                errorWindow.Show($"Cannot show or hide the menus: {ex.Message}");
             }
         };
 
@@ -197,7 +197,7 @@ public class Plugin : IPlugin
     }
 
     // When the menus are hidden, the vatSys menu bar shows. This item shows the menus again.
-    static void AddShowMenusItem(MenuBarLayout menuBar, IErrorReporter errorReporter)
+    static void AddShowMenusItem(MenuBarLayout menuBar, IErrorWindow errorWindow)
     {
         var item = new ToolStripMenuItem(ShowMenusItemText);
         item.Click += (_, _) =>
@@ -209,7 +209,7 @@ public class Plugin : IPlugin
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, "Cannot show the menus");
+                errorWindow.Show($"Cannot show the menus: {ex.Message}");
             }
         };
 
@@ -220,7 +220,7 @@ public class Plugin : IPlugin
     }
 
     // If the configuration cannot be read, the bottom menu has no items
-    static MenuConfiguration LoadConfiguration(IErrorReporter errorReporter)
+    static MenuConfiguration LoadConfiguration(IErrorWindow errorWindow)
     {
         try
         {
@@ -228,7 +228,7 @@ public class Plugin : IPlugin
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, $"Cannot read {MenuConfigurationLoader.FileName}");
+            errorWindow.Show($"Cannot read {MenuConfigurationLoader.FileName}: {ex.Message}");
             return new MenuConfiguration();
         }
     }

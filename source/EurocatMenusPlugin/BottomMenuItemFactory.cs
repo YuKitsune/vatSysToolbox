@@ -19,7 +19,7 @@ public class BottomMenuItemFactory(
     VatSysInternals vatSysInternals,
     MenuEvents events,
     IPluginMessenger messenger,
-    IErrorReporter errorReporter)
+    IErrorWindow errorWindow)
 {
     // The names of the vatSys menu items
     const string MapsItem = "mapsToolStripMenuItem";
@@ -49,7 +49,7 @@ public class BottomMenuItemFactory(
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, "Cannot make an item of the bottom menu");
+                errorWindow.Show($"Cannot make an item of the bottom menu: {ex.Message}");
             }
         }
 
@@ -167,7 +167,7 @@ public class BottomMenuItemFactory(
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex);
+            errorWindow.Show(ex.Message);
             return [];
         }
     }
@@ -190,7 +190,7 @@ public class BottomMenuItemFactory(
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex);
+            errorWindow.Show(ex.Message);
             return [];
         }
     }
@@ -247,7 +247,7 @@ public class BottomMenuItemFactory(
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex);
+            errorWindow.Show(ex.Message);
             return [];
         }
     }
@@ -270,7 +270,7 @@ public class BottomMenuItemFactory(
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex);
+            errorWindow.Show(ex.Message);
         }
     }
 
@@ -287,7 +287,7 @@ public class BottomMenuItemFactory(
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, $"Cannot make an item of the {text} menu");
+                errorWindow.Show($"Cannot make an item of the {text} menu: {ex.Message}");
             }
         }
 
@@ -310,14 +310,14 @@ public class BottomMenuItemFactory(
 
             case ToggleItemConfiguration toggleConfiguration:
             {
-                var messageButton = new MessageButton(toggleConfiguration, messenger, errorReporter);
+                var messageButton = new MessageButton(toggleConfiguration, messenger, errorWindow);
                 var isChecked = CreateCheckedState(toggleConfiguration);
                 return () => new PopupMenuItem(toggleConfiguration.Text, messageButton.Click, isChecked);
             }
 
             case ButtonItemConfiguration buttonConfiguration:
             {
-                var messageButton = new MessageButton(buttonConfiguration, messenger, errorReporter);
+                var messageButton = new MessageButton(buttonConfiguration, messenger, errorWindow);
                 return () => new PopupMenuItem(buttonConfiguration.Text, messageButton.Click);
             }
 
@@ -369,7 +369,7 @@ public class BottomMenuItemFactory(
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, $"Cannot show the event {configuration.Event} in the indicator");
+                errorWindow.Show($"Cannot show the event {configuration.Event} in the indicator: {ex.Message}");
             }
         });
 
@@ -378,7 +378,7 @@ public class BottomMenuItemFactory(
 
     IBottomMenuItem CreateButtonItem(ButtonItemConfiguration configuration)
     {
-        var messageButton = new MessageButton(configuration, messenger, errorReporter);
+        var messageButton = new MessageButton(configuration, messenger, errorWindow);
         return new ButtonViewModel(configuration.Text, messageButton.Click);
     }
 
@@ -387,7 +387,7 @@ public class BottomMenuItemFactory(
     {
         CheckEvents(configuration);
 
-        var messageButton = new MessageButton(configuration, messenger, errorReporter);
+        var messageButton = new MessageButton(configuration, messenger, errorWindow);
         var button = new ToggleButtonViewModel(configuration.Text, messageButton.Click);
         events.Subscribe(configuration.ActiveOn, () => button.IsChecked = true);
         events.Subscribe(configuration.InactiveOn, () => button.IsChecked = false);

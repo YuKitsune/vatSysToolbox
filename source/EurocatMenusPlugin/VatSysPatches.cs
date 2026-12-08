@@ -58,18 +58,18 @@ public static class VatSysPatches
     ];
 
     // vatSys can call the patched methods on any thread
-    static IErrorReporter? _errorReporter;
+    static IErrorWindow? _errorWindow;
 
     static CallsignMenu? _callsignMenu;
 
-    /// <param name="errorReporter">Reports the exceptions in the patches.</param>
+    /// <param name="errorWindow">Shows the errors in the patches.</param>
     /// <param name="callsignMenu">Opens in place of the vatSys aircraft menu.</param>
     /// <exception cref="MissingMemberException">
     /// A vatSys member is not found (for example, after a vatSys update).
     /// </exception>
-    public static void Apply(IErrorReporter errorReporter, CallsignMenu callsignMenu)
+    public static void Apply(IErrorWindow errorWindow, CallsignMenu callsignMenu)
     {
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _callsignMenu = callsignMenu;
 
         var harmony = new Harmony(HarmonyId);
@@ -125,7 +125,7 @@ public static class VatSysPatches
         }
         catch (Exception ex)
         {
-            _errorReporter?.ReportError(ex, "Cannot open the callsign menu");
+            _errorWindow?.Show($"Cannot open the callsign menu: {ex.Message}");
             return true;
         }
     }
@@ -161,7 +161,7 @@ public static class VatSysPatches
         }
         catch (Exception ex)
         {
-            _errorReporter?.ReportError(ex, $"Cannot send the vatSys event {typeof(TMessage).Name}");
+            _errorWindow?.Show($"Cannot send the vatSys event {typeof(TMessage).Name}: {ex.Message}");
         }
     }
 

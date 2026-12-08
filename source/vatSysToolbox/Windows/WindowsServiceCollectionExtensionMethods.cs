@@ -7,18 +7,18 @@ public static class WindowsServiceCollectionExtensionMethods
 {
     /// <summary>
     /// Registers <see cref="WindowManager"/> and <see cref="IGuiInvoker"/>.
-    /// They use the registered <see cref="IErrorReporter"/>, or <see cref="NullErrorReporter"/> if no error reporter
+    /// They use the registered <see cref="IErrorWindow"/>, or <see cref="NullErrorWindow"/> if no error window
     /// is registered.
     /// </summary>
     /// <param name="services">The service collection to add the services to.</param>
     public static IServiceCollection AddWindowManager(this IServiceCollection services)
     {
         services.TryAddSingleton<IGuiInvoker>(serviceProvider => new GuiInvoker(
-            serviceProvider.GetErrorReporterOrDefault()));
+            serviceProvider.GetErrorWindowOrDefault()));
 
         services.TryAddSingleton(serviceProvider => new WindowManager(
             serviceProvider.GetRequiredService<IGuiInvoker>(),
-            serviceProvider.GetErrorReporterOrDefault()));
+            serviceProvider.GetErrorWindowOrDefault()));
 
         return services;
     }

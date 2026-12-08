@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
 using vatSysToolbox.Infrastructure;
 
 namespace vatSysToolbox;
@@ -8,28 +7,27 @@ namespace vatSysToolbox;
 public static class ServiceCollectionExtensionMethods
 {
     /// <summary>
-    /// Registers <see cref="IErrorReporter"/> and <see cref="IClock"/>.
+    /// Registers <see cref="IErrorWindow"/> and <see cref="IClock"/>.
     /// </summary>
     /// <param name="services">The service collection to add the services to.</param>
     /// <param name="pluginName">The name that shows with the errors in the vatSys error window.</param>
-    public static IServiceCollection AddErrorReporter(this IServiceCollection services, string pluginName)
+    public static IServiceCollection AddErrorWindow(this IServiceCollection services, string pluginName)
     {
         services.AddClock();
-        services.TryAddSingleton<IErrorReporter>(serviceProvider => new ErrorReporter(
+        services.TryAddSingleton<IErrorWindow>(serviceProvider => new ErrorWindow(
             pluginName,
-            serviceProvider.GetRequiredService<ILogger<ErrorReporter>>(),
             serviceProvider.GetRequiredService<IClock>()));
 
         return services;
     }
 
     /// <summary>
-    /// Gets the registered <see cref="IErrorReporter"/>, or <see cref="NullErrorReporter"/> if no error reporter is
+    /// Gets the registered <see cref="IErrorWindow"/>, or <see cref="NullErrorWindow"/> if no error window is
     /// registered.
     /// </summary>
-    /// <param name="serviceProvider">The service provider that has the error reporter.</param>
-    internal static IErrorReporter GetErrorReporterOrDefault(this IServiceProvider serviceProvider)
+    /// <param name="serviceProvider">The service provider that has the error window.</param>
+    internal static IErrorWindow GetErrorWindowOrDefault(this IServiceProvider serviceProvider)
     {
-        return serviceProvider.GetService<IErrorReporter>() ?? NullErrorReporter.Instance;
+        return serviceProvider.GetService<IErrorWindow>() ?? NullErrorWindow.Instance;
     }
 }

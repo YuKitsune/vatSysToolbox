@@ -15,7 +15,7 @@ namespace EurocatMenusPlugin;
 /// An event can have a JSON payload. For a message, the payload is the payload of the message.
 /// Use this class on the UI thread. The handlers also run on the UI thread.
 /// </remarks>
-public class MenuEvents(IPluginMessenger messenger, IGuiInvoker guiInvoker, IErrorReporter errorReporter)
+public class MenuEvents(IPluginMessenger messenger, IGuiInvoker guiInvoker, IErrorWindow errorWindow)
 {
     const string JsonContentType = "application/json";
 
@@ -84,7 +84,7 @@ public class MenuEvents(IPluginMessenger messenger, IGuiInvoker guiInvoker, IErr
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, $"Cannot send the event {name}");
+            errorWindow.Show($"Cannot send the event {name}: {ex.Message}");
         }
     }
 }

@@ -14,7 +14,7 @@ namespace vatSysToolbox.Windows;
 public class PopupForm : Form
 {
     readonly FrameworkElement _view;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly PopupWindowHandle _windowHandle;
 
     bool _isClosing;
@@ -25,14 +25,14 @@ public class PopupForm : Form
     public IWindowHandle WindowHandle => _windowHandle;
 
     /// <param name="createView">Makes the content of the form. It gets the <see cref="WindowHandle"/>.</param>
-    /// <param name="errorReporter">
-    /// Reports the exceptions that occur in the <see cref="IWindowHandle.BeforeClose"/> handlers, and when the form
+    /// <param name="errorWindow">
+    /// Shows the errors that occur in the <see cref="IWindowHandle.BeforeClose"/> handlers, and when the form
     /// disposes the view model.
     /// </param>
     /// <param name="options">The position and the behaviour of the popup.</param>
-    public PopupForm(Func<IWindowHandle, FrameworkElement> createView, IErrorReporter errorReporter, PopupOptions options)
+    public PopupForm(Func<IWindowHandle, FrameworkElement> createView, IErrorWindow errorWindow, PopupOptions options)
     {
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
@@ -84,7 +84,7 @@ public class PopupForm : Form
         base.OnFormClosing(e);
 
         if (!e.Cancel)
-            _windowHandle.RaiseBeforeClose(e, canCancel: true, _errorReporter);
+            _windowHandle.RaiseBeforeClose(e, canCancel: true, _errorWindow);
 
         _isClosing = !e.Cancel;
     }
@@ -92,7 +92,7 @@ public class PopupForm : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         base.OnFormClosed(e);
-        ViewModelDisposer.Dispose(_view, _errorReporter);
+        ViewModelDisposer.Dispose(_view, _errorWindow);
     }
 
     // The form also deactivates while it closes. Do not close it a second time.
@@ -129,9 +129,9 @@ public class PopupForm : Form
                 _form.Close();
         }
 
-        internal void RaiseBeforeClose(FormClosingEventArgs e, bool canCancel, IErrorReporter errorReporter)
+        internal void RaiseBeforeClose(FormClosingEventArgs e, bool canCancel, IErrorWindow errorWindow)
         {
-            BeforeCloseEvent.Raise(BeforeClose, this, e, canCancel, errorReporter);
+            BeforeCloseEvent.Raise(BeforeClose, this, e, canCancel, errorWindow);
         }
     }
 }

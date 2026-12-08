@@ -10,14 +10,14 @@ static class ViewModelDisposer
     /// <summary>
     /// Disposes the <see cref="FrameworkElement.DataContext"/> of the view if it is <see cref="IAsyncDisposable"/> or
     /// <see cref="IDisposable"/>. This method does not wait for an async disposal to complete.
-    /// The error reporter receives the errors from the disposal.
+    /// The error window shows the errors from the disposal.
     /// </summary>
-    public static void Dispose(FrameworkElement view, IErrorReporter errorReporter)
+    public static void Dispose(FrameworkElement view, IErrorWindow errorWindow)
     {
         switch (view.DataContext)
         {
             case IAsyncDisposable asyncDisposable:
-                _ = DisposeAsync(asyncDisposable, errorReporter);
+                _ = DisposeAsync(asyncDisposable, errorWindow);
                 break;
 
             case IDisposable disposable:
@@ -28,14 +28,14 @@ static class ViewModelDisposer
                 }
                 catch (Exception ex)
                 {
-                    errorReporter.ReportError(ex, "Could not dispose the view model");
+                    errorWindow.Show($"Could not dispose the view model: {ex.Message}");
                 }
 
                 break;
         }
     }
 
-    static async Task DisposeAsync(IAsyncDisposable asyncDisposable, IErrorReporter errorReporter)
+    static async Task DisposeAsync(IAsyncDisposable asyncDisposable, IErrorWindow errorWindow)
     {
         try
         {
@@ -43,7 +43,7 @@ static class ViewModelDisposer
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Could not dispose the view model");
+            errorWindow.Show($"Could not dispose the view model: {ex.Message}");
         }
     }
 }

@@ -19,7 +19,7 @@ public partial class TagListViewModel : ObservableObject, IDisposable
 {
     readonly IMessenger _messenger = null!;
     readonly IGuiInvoker _guiInvoker = null!;
-    readonly IErrorReporter _errorReporter = null!;
+    readonly IErrorWindow _errorWindow = null!;
 
     public ObservableCollection<TagListItemViewModel> Items { get; } = [];
 
@@ -30,11 +30,11 @@ public partial class TagListViewModel : ObservableObject, IDisposable
         Items.Add(new TagListItemViewModel("VH-ABC", " A4321 120 ", string.Empty));
     }
 
-    public TagListViewModel(IMessenger messenger, IWindowHandle windowHandle, IGuiInvoker guiInvoker, IErrorReporter errorReporter)
+    public TagListViewModel(IMessenger messenger, IWindowHandle windowHandle, IGuiInvoker guiInvoker, IErrorWindow errorWindow)
     {
         _messenger = messenger;
         _guiInvoker = guiInvoker;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         // Tell the plugin when the window shows and closes, so that it can show the state of the Tag List
         windowHandle.Shown += (_, _) => _messenger.Send(new TagListOpenedMessage());
@@ -134,7 +134,7 @@ public partial class TagListViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot delete the quick tag");
+            _errorWindow.Show($"Cannot delete the quick tag: {ex.Message}");
         }
     }
 

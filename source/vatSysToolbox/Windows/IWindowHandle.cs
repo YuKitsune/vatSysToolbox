@@ -79,8 +79,8 @@ public class WindowHandle : IWindowHandle
         _form.ForceClose();
     }
 
-    internal void RaiseBeforeClose(FormClosingEventArgs e, bool canCancel, IErrorReporter errorReporter)
+    internal void RaiseBeforeClose(FormClosingEventArgs e, bool canCancel, IErrorWindow errorWindow)
     {
-        BeforeCloseEvent.Raise(BeforeClose, this, e, canCancel, errorReporter);
+        BeforeCloseEvent.Raise(BeforeClose, this, e, canCancel, errorWindow);
     }
 }

@@ -14,14 +14,14 @@ public static class VatSysPatches
 {
     const string HarmonyId = "dev.eoinmotherway.tag-list";
 
-    static IErrorReporter? _errorReporter;
+    static IErrorWindow? _errorWindow;
 
     /// <exception cref="MissingMemberException">
     /// A vatSys member is not found (for example, after a vatSys update).
     /// </exception>
-    public static void Apply(IErrorReporter errorReporter)
+    public static void Apply(IErrorWindow errorWindow)
     {
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         var harmony = new Harmony(HarmonyId);
 
@@ -114,7 +114,7 @@ public static class VatSysPatches
         catch (Exception ex)
         {
             // Ensure all exceptions are caught here, otherwise they'll be thrown back to the patches vatSys method.
-            _errorReporter?.ReportError(ex, $"Cannot send the vatSys event {typeof(TMessage).Name}");
+            _errorWindow?.Show($"Cannot send the vatSys event {typeof(TMessage).Name}: {ex.Message}");
         }
     }
 
