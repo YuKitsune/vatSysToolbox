@@ -9,7 +9,13 @@ public enum PluginState
     Stopped,
     Starting,
     Running,
-    Stopping
+    Stopping,
+
+    /// <summary>
+    /// The last start failed. The plugin host stopped the plugin, so that the stop can undo the part of the start that
+    /// was done.
+    /// </summary>
+    Failed
 }
 
 /// <summary>
@@ -37,12 +43,17 @@ sealed class LoadedPlugin
 
     /// <param name="pluginType">The class that has the attribute.</param>
     /// <param name="id">The ID from the attribute.</param>
+    /// <param name="name">The name from the attribute, or <c>null</c> if the attribute has no name.</param>
+    /// <param name="developer">The developer from the attribute, or <c>null</c> if the attribute has no developer.</param>
     /// <param name="assemblyPath">The full path of the plugin assembly.</param>
     /// <param name="version">The version of the plugin, or <c>null</c> if it is not known.</param>
     /// <exception cref="InvalidOperationException">The class does not implement the interface, or the runner is not found.</exception>
-    public LoadedPlugin(Type pluginType, string id, string assemblyPath, string? version)
+    public LoadedPlugin(Type pluginType, string id, string? name, string? developer, string assemblyPath, string? version)
     {
         Id = id;
+        Name = string.IsNullOrWhiteSpace(name) ? id : name!;
+        Developer = developer;
+        TypeName = pluginType.FullName;
         AssemblyPath = assemblyPath;
         Version = version;
 
@@ -68,6 +79,18 @@ sealed class LoadedPlugin
     /// </summary>
     public string Id { get; }
 
+    /// <summary>
+    /// The name from the attribute, or the ID if the attribute has no name.
+    /// </summary>
+    public string Name { get; }
+
+    public string? Developer { get; }
+
+    /// <summary>
+    /// The full name of the class that has the attribute. A reload finds the same class in the new build with it.
+    /// </summary>
+    public string TypeName { get; }
+
     public string AssemblyPath { get; }
 
     public string? Version { get; }
@@ -78,6 +101,11 @@ sealed class LoadedPlugin
     /// Only <see cref="PluginHostLoader"/> changes the state, on the UI thread.
     /// </summary>
     public PluginState State { get; set; } = PluginState.Stopped;
+
+    /// <summary>
+    /// <c>true</c> if the plugin runs, starts, or stops.
+    /// </summary>
+    public bool IsActive => State is PluginState.Starting or PluginState.Running or PluginState.Stopping;
 
     public Task StartAsync(CancellationToken cancellationToken) =>
         Invoke(() => (Task)_startMethod.Invoke(_runner, [cancellationToken]));

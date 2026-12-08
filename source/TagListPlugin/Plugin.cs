@@ -23,7 +23,7 @@ namespace TagListPlugin;
 /// <remarks>
 /// Only the vatSys Plugin Host can load this plugin. vatSys cannot load it.
 /// </remarks>
-[HostedPlugin(MailboxName)]
+[HostedPlugin(MailboxName, Name = "Tag List", Developer = "Eoin Motherway")]
 public class Plugin : IHostedPlugin
 {
     /// <summary>

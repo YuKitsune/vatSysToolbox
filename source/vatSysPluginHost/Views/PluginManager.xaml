@@ -8,7 +8,7 @@
              xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=viewModels:PluginManagerViewModel, IsDesignTimeCreatable=True}"
-             d:DesignHeight="400" d:DesignWidth="700"
+             d:DesignHeight="500" d:DesignWidth="800"
              Background="{toolbox:VatSysColour WindowBackground}"
              HorizontalAlignment="Stretch"
              VerticalAlignment="Stretch">
@@ -17,6 +17,50 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/vatSysToolbox;component/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- A dot that shows the state of a plugin. The data context is a PluginItemViewModel. -->
+            <Style x:Key="StateDotStyle" TargetType="Ellipse">
+                <Setter Property="Width" Value="10" />
+                <Setter Property="Height" Value="10" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="Stroke" Value="{toolbox:VatSysColour NonInteractiveText}" />
+                <Setter Property="Fill" Value="Transparent" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding State}" Value="{x:Static local:PluginState.Running}">
+                        <Setter Property="Stroke" Value="{toolbox:VatSysColour InteractiveText}" />
+                        <Setter Property="Fill" Value="{toolbox:VatSysColour InteractiveText}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="{x:Static local:PluginState.Starting}">
+                        <Setter Property="Stroke" Value="{toolbox:VatSysColour WindowWarning}" />
+                        <Setter Property="Fill" Value="{toolbox:VatSysColour WindowWarning}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="{x:Static local:PluginState.Stopping}">
+                        <Setter Property="Stroke" Value="{toolbox:VatSysColour WindowWarning}" />
+                        <Setter Property="Fill" Value="{toolbox:VatSysColour WindowWarning}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding State}" Value="{x:Static local:PluginState.Failed}">
+                        <Setter Property="Stroke" Value="{toolbox:VatSysColour WindowEmergency}" />
+                        <Setter Property="Fill" Value="{toolbox:VatSysColour WindowEmergency}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="LabelTextStyle" TargetType="TextBlock" BasedOn="{StaticResource GenericTextStyle}">
+                <Setter Property="Margin" Value="0,1,12,1" />
+                <Setter Property="Foreground" Value="{toolbox:VatSysColour NonInteractiveText}" />
+            </Style>
+
+            <Style x:Key="ValueTextStyle" TargetType="TextBlock" BasedOn="{StaticResource GenericTextStyle}">
+                <Setter Property="Margin" Value="0,1" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+
+            <Style x:Key="ControlButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
+                <Setter Property="Width" Value="70" />
+                <Setter Property="Height" Value="24" />
+                <Setter Property="Margin" Value="0,0,4,0" />
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            </Style>
 
             <!--
                 The list box can scroll to the side, thus the items get an unlimited width. The items then go past the
@@ -29,30 +73,24 @@
                         Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0">
-                            <!-- Read-only properties, thus the runs must not use the default two-way binding -->
-                            <TextBlock Style="{StaticResource GenericTextStyle}" TextTrimming="CharacterEllipsis">
-                                <Run Text="{Binding Id, Mode=OneWay}" />
-                                <Run Text="{Binding Version, Mode=OneWay}" />
-                            </TextBlock>
-                            <TextBlock Style="{StaticResource GenericTextStyle}"
-                                       Text="{Binding FileName}"
-                                       TextTrimming="CharacterEllipsis" />
-                            <TextBlock Style="{StaticResource GenericTextStyle}" Text="{Binding State}" />
-                        </StackPanel>
+                        <Ellipse Grid.Column="0"
+                                 Style="{StaticResource StateDotStyle}"
+                                 Margin="2,0,8,0"
+                                 VerticalAlignment="Center" />
 
-                        <Button Grid.Column="1"
-                                Style="{StaticResource ButtonBaseStyle}"
-                                Content="{Binding StartOrStopText}"
-                                Command="{Binding StartOrStopCommand}"
-                                Width="60"
-                                Height="24"
-                                Margin="4,0,0,0"
-                                VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Style="{StaticResource GenericTextStyle}"
+                                       Text="{Binding Name}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Style="{StaticResource LabelTextStyle}"
+                                       Margin="0"
+                                       Text="{Binding Version}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
                     </Grid>
                 </Border>
 
@@ -77,7 +115,7 @@
 
     <Grid Margin="4">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="220" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -95,16 +133,152 @@
 
             <Button Grid.Row="1"
                     Style="{StaticResource ButtonBaseStyle}"
-                    Content="Add Plugin"
+                    Content="Add Plugin..."
                     Command="{Binding AddPluginCommand}"
                     Height="24"
                     Margin="0,4,0,0" />
         </Grid>
 
-        <!-- The log of the selected plugin -->
-        <ListBox x:Name="LogList"
-                 Grid.Column="1"
-                 ItemsSource="{Binding LogEntries}"
-                 ItemTemplate="{StaticResource LogEntryTemplate}" />
+        <!-- Shows when no plugin is selected -->
+        <TextBlock Grid.Column="1"
+                   Text="Select a plugin"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource LabelTextStyle}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedPlugin}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <!-- The selected plugin -->
+        <Grid Grid.Column="1">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedPlugin}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- The details and the controls -->
+            <StackPanel Grid.Row="0" DataContext="{Binding SelectedPlugin}" Margin="4,0,0,0">
+                <TextBlock Style="{StaticResource GenericTextStyle}"
+                           Text="{Binding Name}"
+                           FontWeight="Bold"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource LabelTextStyle}"
+                           Text="{Binding Developer}"
+                           Margin="0,0,0,8"
+                           TextTrimming="CharacterEllipsis" />
+
+                <!-- Add more details here. TODO: Get the details from the plugin manifest. -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource LabelTextStyle}" Text="Version" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource ValueTextStyle}" Text="{Binding Version}" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource LabelTextStyle}" Text="ID" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource ValueTextStyle}" Text="{Binding Id}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource LabelTextStyle}" Text="File" />
+                    <TextBlock Grid.Row="2" Grid.Column="1"
+                               Style="{StaticResource ValueTextStyle}"
+                               Text="{Binding AssemblyPath}"
+                               ToolTip="{Binding AssemblyPath}" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource LabelTextStyle}" Text="State" />
+                    <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource StateDotStyle}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource ValueTextStyle}" Text="{Binding StateText}" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Style="{StaticResource ControlButtonStyle}"
+                            Content="{Binding EnableOrDisableText}"
+                            Command="{Binding EnableOrDisableCommand}"
+                            ToolTip="{Binding EnableBlockedReason}" />
+                    <Button Style="{StaticResource ControlButtonStyle}"
+                            Content="Reload"
+                            Command="{Binding ReloadCommand}"
+                            ToolTip="Load the plugin file again. If the plugin is enabled, the new build is enabled in its place." />
+                    <Button Style="{StaticResource ControlButtonStyle}"
+                            Content="Unload"
+                            Command="{Binding UnloadCommand}"
+                            ToolTip="Disable the plugin, and remove it from the list" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource LabelTextStyle}"
+                           Margin="0,4,0,0"
+                           TextWrapping="Wrap"
+                           Text="After Reload or Unload, the old build stays in memory until vatSys closes." />
+            </StackPanel>
+
+            <Separator Grid.Row="1" Style="{StaticResource SunkenSeparatorStyle}" Margin="0,8" />
+
+            <!-- The log tools -->
+            <Grid Grid.Row="2" Margin="4,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Style="{StaticResource GenericTextStyle}"
+                           Text="Logs"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1"
+                          ItemsSource="{Binding LogLevels}"
+                          SelectedItem="{Binding MinimumLogLevel}"
+                          ToolTip="Show the entries that have this level or a higher level"
+                          Width="110"
+                          Height="24"
+                          Margin="0,0,4,0" />
+                <Button Grid.Column="2"
+                        Style="{StaticResource ControlButtonStyle}"
+                        Content="Copy"
+                        Command="{Binding CopyLogCommand}"
+                        ToolTip="Copy the entries that show" />
+                <Button Grid.Column="3"
+                        Style="{StaticResource ControlButtonStyle}"
+                        Content="Clear"
+                        Command="{Binding ClearLogCommand}"
+                        Margin="0" />
+            </Grid>
+
+            <!-- The log of the selected plugin -->
+            <ListBox x:Name="LogList"
+                     Grid.Row="3"
+                     ItemsSource="{Binding LogEntries}"
+                     ItemTemplate="{StaticResource LogEntryTemplate}" />
+        </Grid>
     </Grid>
 </UserControl>

@@ -27,26 +27,59 @@ public record LogEntry(DateTimeOffset Time, LogLevel Level, string Category, str
 /// <summary>
 /// The log of a hosted plugin. You can add entries from all threads.
 /// </summary>
+/// <remarks>
+/// The log keeps only the newest <see cref="MaxEntries"/> entries, so that a plugin that writes many logs does not use
+/// all the memory. Each entry has an index that does not change when the log removes the old entries.
+/// </remarks>
 sealed class PluginLog
 {
+    public const int MaxEntries = 1000;
+
     readonly List<LogEntry> _entries = new();
+
+    // The index of the first entry in _entries
+    long _firstIndex;
 
     public void Add(LogLevel level, string category, string message, Exception? exception = null)
     {
         lock (_entries)
         {
             _entries.Add(new LogEntry(DateTimeOffset.UtcNow, level, category, message, exception));
+            if (_entries.Count <= MaxEntries)
+                return;
+
+            _entries.RemoveAt(0);
+            _firstIndex++;
         }
     }
 
     /// <summary>
-    /// Gets the entries after the first <paramref name="skip"/> entries.
+    /// Removes all the entries.
     /// </summary>
-    public IReadOnlyList<LogEntry> GetEntries(int skip)
+    public void Clear()
     {
         lock (_entries)
         {
-            return skip >= _entries.Count ? [] : _entries.GetRange(skip, _entries.Count - skip);
+            _firstIndex += _entries.Count;
+            _entries.Clear();
+        }
+    }
+
+    /// <summary>
+    /// Gets the entries from the index <paramref name="fromIndex"/>. If the log removed some of these entries, the
+    /// result starts at the oldest entry that the log has.
+    /// </summary>
+    /// <param name="fromIndex">The index of the first entry to get. Use 0 to get all the entries.</param>
+    /// <returns>The entries, and the index of the next entry that the log will add.</returns>
+    public (IReadOnlyList<LogEntry> Entries, long NextIndex) GetEntries(long fromIndex)
+    {
+        lock (_entries)
+        {
+            var skip = (int)Math.Max(fromIndex - _firstIndex, 0);
+            var nextIndex = _firstIndex + _entries.Count;
+            return skip >= _entries.Count
+                ? ([], nextIndex)
+                : (_entries.GetRange(skip, _entries.Count - skip), nextIndex);
         }
     }
 }

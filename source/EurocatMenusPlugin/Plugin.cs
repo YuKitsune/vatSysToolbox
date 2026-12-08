@@ -22,7 +22,7 @@ namespace EurocatMenusPlugin;
 /// <remarks>
 /// Only the vatSys Plugin Host can load this plugin. vatSys cannot load it.
 /// </remarks>
-[HostedPlugin(MailboxName)]
+[HostedPlugin(MailboxName, Name = Name, Developer = "Eoin Motherway")]
 public class Plugin : IHostedPlugin
 {
 #if DEBUG

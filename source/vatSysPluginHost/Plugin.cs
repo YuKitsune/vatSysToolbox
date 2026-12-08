@@ -80,7 +80,13 @@ public class Plugin : IPlugin
             WindowKey,
             WindowTitle,
             _ => new PluginManager(new PluginManagerViewModel(_loader, _errorWindow)),
-            new WindowOptions { Size = WindowSize.Absolute(700, 400), CanClose = true, CanMinimise = false });
+            new WindowOptions
+            {
+                Size = WindowSize.Absolute(800, 500),
+                MinimumSize = new System.Windows.Size(500, 300),
+                CanClose = true,
+                CanMinimise = false
+            });
     }
 
     void OnApplicationExit(object sender, EventArgs e)

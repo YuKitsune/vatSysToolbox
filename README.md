@@ -346,10 +346,10 @@ The `vatSysToolbox.Hosting` package makes a plugin that the [vatSys Plugin Host]
 dotnet add package vatSysToolbox.Hosting
 ```
 
-Implement `IHostedPlugin`, and mark the class with `HostedPluginAttribute`. The class must have a public constructor that has no parameters.
+Implement `IHostedPlugin`, and mark the class with `HostedPluginAttribute`. The class must have a public constructor that has no parameters. The Plugin Manager shows `Name` and `Developer`. If there is no `Name`, it shows the ID.
 
 ```csharp
-[HostedPlugin("dev.example.my-plugin")]
+[HostedPlugin("dev.example.my-plugin", Name = "My Plugin", Developer = "Example Developer")]
 public class MyPlugin : IHostedPlugin
 {
     public void ConfigurePlugin(IServiceCollection services)
