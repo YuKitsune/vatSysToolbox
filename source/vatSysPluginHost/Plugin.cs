@@ -26,7 +26,7 @@ public class Plugin : IPlugin
     const string WindowKey = "PluginManager";
     const string WindowTitle = "Plugin Manager";
 
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly WindowManager _windowManager;
     readonly PluginHostLoader _loader;
 
@@ -38,13 +38,13 @@ public class Plugin : IPlugin
 
         var serviceProvider = new ServiceCollection()
             .AddLogging()
-            .AddErrorReporter(Name)
+            .AddErrorWindow(Name)
             .AddWindowManager()
             .BuildServiceProvider();
 
-        _errorReporter = serviceProvider.GetRequiredService<IErrorReporter>();
+        _errorWindow = serviceProvider.GetRequiredService<IErrorWindow>();
         _windowManager = serviceProvider.GetRequiredService<WindowManager>();
-        _loader = new PluginHostLoader(_errorReporter);
+        _loader = new PluginHostLoader(_errorWindow);
 
         AddMenuItem(WindowTitle, TogglePluginManager);
         Application.ApplicationExit += OnApplicationExit;
@@ -63,7 +63,7 @@ public class Plugin : IPlugin
             }
             catch (Exception ex)
             {
-                _errorReporter.ReportError(ex);
+                _errorWindow.Show(ex.Message);
             }
         };
 
@@ -79,7 +79,7 @@ public class Plugin : IPlugin
         _windowManager.Toggle(
             WindowKey,
             WindowTitle,
-            _ => new PluginManager(new PluginManagerViewModel(_loader, _errorReporter)),
+            _ => new PluginManager(new PluginManagerViewModel(_loader, _errorWindow)),
             new WindowOptions { Size = WindowSize.Absolute(700, 400), CanClose = true, CanMinimise = false });
     }
 
@@ -92,7 +92,7 @@ public class Plugin : IPlugin
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot stop the hosted plugins");
+            _errorWindow.Show($"Cannot stop the hosted plugins: {ex.Message}");
         }
     }
 

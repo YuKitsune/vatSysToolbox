@@ -18,7 +18,7 @@ namespace vatSysPluginHost;
 /// need a lock.
 /// </para>
 /// </remarks>
-sealed class PluginHostLoader(IErrorReporter errorReporter)
+sealed class PluginHostLoader(IErrorWindow errorWindow)
 {
     // The file beside the plugin assembly that contains the version of the plugin
     const string VersionFileName = "version.txt";
@@ -104,7 +104,7 @@ sealed class PluginHostLoader(IErrorReporter errorReporter)
         catch (Exception ex)
         {
             plugin.Log.Add(LogLevel.Error, LogCategory, "Cannot start", ex);
-            errorReporter.ReportError(ex, $"Cannot start the hosted plugin {plugin.Id}");
+            errorWindow.Show($"Cannot start the hosted plugin {plugin.Id}: {ex.Message}");
             await StopPlugin(plugin);
         }
     }
@@ -134,7 +134,7 @@ sealed class PluginHostLoader(IErrorReporter errorReporter)
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, $"Cannot stop the hosted plugin {plugin.Id}");
+                errorWindow.Show($"Cannot stop the hosted plugin {plugin.Id}: {ex.Message}");
             }
         }
     }
@@ -151,7 +151,7 @@ sealed class PluginHostLoader(IErrorReporter errorReporter)
         catch (Exception ex)
         {
             plugin.Log.Add(LogLevel.Error, LogCategory, "Cannot stop", ex);
-            errorReporter.ReportError(ex, $"Cannot stop the hosted plugin {plugin.Id}");
+            errorWindow.Show($"Cannot stop the hosted plugin {plugin.Id}: {ex.Message}");
         }
         finally
         {

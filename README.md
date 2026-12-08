@@ -368,7 +368,7 @@ public class MyPlugin : IHostedPlugin
 Each start uses a new instance of the class and a new service collection. The service collection already contains:
 
 - The logging services. The logs show in the Plugin Manager.
-- `IErrorReporter`, with the plugin ID as the name.
+- `IErrorWindow`, with the plugin ID as the name.
 - `HostedPluginContext`, which gives the plugin ID and the path of the plugin assembly.
 
 The plugin host calls `ConfigurePlugin`, then `StartAsync`, and then `StopAsync`. After the stop, it disposes the service provider. It calls all the methods on the UI thread.

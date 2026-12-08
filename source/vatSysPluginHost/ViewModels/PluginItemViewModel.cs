@@ -11,7 +11,7 @@ namespace vatSysPluginHost.ViewModels;
 public partial class PluginItemViewModel : ObservableObject
 {
     readonly PluginHostLoader _loader = null!;
-    readonly IErrorReporter _errorReporter = null!;
+    readonly IErrorWindow _errorWindow = null!;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StartOrStopText))]
@@ -31,11 +31,11 @@ public partial class PluginItemViewModel : ObservableObject
         State = state;
     }
 
-    internal PluginItemViewModel(LoadedPlugin plugin, PluginHostLoader loader, IErrorReporter errorReporter)
+    internal PluginItemViewModel(LoadedPlugin plugin, PluginHostLoader loader, IErrorWindow errorWindow)
     {
         Plugin = plugin;
         _loader = loader;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         Id = plugin.Id;
         Version = plugin.Version ?? string.Empty;
@@ -83,7 +83,7 @@ public partial class PluginItemViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 }

@@ -56,7 +56,7 @@ public sealed class HostedPluginRunner
 
         var services = new ServiceCollection()
             .AddLogging(logging => logging.AddProvider(new HostLoggerProvider(_log)))
-            .AddErrorReporter(_id)
+            .AddErrorWindow(_id)
             .AddSingleton(new HostedPluginContext(_id, _assemblyPath));
 
         plugin.ConfigurePlugin(services);

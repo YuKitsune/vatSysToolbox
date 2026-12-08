@@ -20,7 +20,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     static readonly TimeSpan LogRefreshInterval = TimeSpan.FromMilliseconds(500);
 
     readonly PluginHostLoader _loader = null!;
-    readonly IErrorReporter _errorReporter = null!;
+    readonly IErrorWindow _errorWindow = null!;
     readonly DispatcherTimer _logRefreshTimer = null!;
 
     [ObservableProperty] PluginItemViewModel? selectedPlugin;
@@ -37,13 +37,13 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         LogEntries.Add(new LogEntry(DateTimeOffset.UtcNow, Microsoft.Extensions.Logging.LogLevel.Information, "PluginHost", "Started", null));
     }
 
-    internal PluginManagerViewModel(PluginHostLoader loader, IErrorReporter errorReporter)
+    internal PluginManagerViewModel(PluginHostLoader loader, IErrorWindow errorWindow)
     {
         _loader = loader;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         foreach (var plugin in loader.Plugins)
-            Plugins.Add(new PluginItemViewModel(plugin, loader, errorReporter));
+            Plugins.Add(new PluginItemViewModel(plugin, loader, errorWindow));
 
         _loader.StateChanged += OnStateChanged;
 
@@ -92,7 +92,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
                 return;
 
             var newPlugins = _loader.Load(dialog.FileName)
-                .Select(plugin => new PluginItemViewModel(plugin, _loader, _errorReporter))
+                .Select(plugin => new PluginItemViewModel(plugin, _loader, _errorWindow))
                 .ToList();
 
             foreach (var plugin in newPlugins)
@@ -102,7 +102,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot add the plugin");
+            _errorWindow.Show($"Cannot add the plugin: {ex.Message}");
         }
     }
 

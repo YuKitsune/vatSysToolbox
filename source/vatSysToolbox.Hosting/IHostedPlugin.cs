@@ -26,7 +26,7 @@ public interface IHostedPlugin
 {
     /// <summary>
     /// Adds the services of the plugin. The service collection already contains the logging services (the logs show
-    /// in the Plugin Manager), <see cref="IErrorReporter"/>, and <see cref="HostedPluginContext"/>.
+    /// in the Plugin Manager), <see cref="IErrorWindow"/>, and <see cref="HostedPluginContext"/>.
     /// </summary>
     /// <param name="services">The service collection to add the services to.</param>
     void ConfigurePlugin(IServiceCollection services);
