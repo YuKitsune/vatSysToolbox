@@ -138,6 +138,35 @@ public class WindowManager(IGuiInvoker guiInvoker, IErrorReporter errorReporter)
     }
 
     /// <summary>
+    /// Shows the window with the key, restores it if it is minimized, and makes it the active window.
+    /// </summary>
+    /// <param name="key">Identifies the window.</param>
+    /// <returns><c>true</c> if a window with the key is open. <c>false</c> if no window with the key is open.</returns>
+    public bool Focus(string key)
+    {
+        VatSysForm? form;
+        lock (_gate)
+        {
+            if (!_forms.TryGetValue(key, out form))
+                return false;
+        }
+
+        guiInvoker.InvokeOnGUI(_ =>
+        {
+            try
+            {
+                form.WindowHandle.Focus();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Form may have already been closed or disposed
+            }
+        });
+
+        return true;
+    }
+
+    /// <summary>
     /// Closes the window with the key. If no window with the key is open, this method does nothing.
     /// </summary>
     /// <param name="key">Identifies the window.</param>

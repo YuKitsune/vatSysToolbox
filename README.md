@@ -109,6 +109,7 @@ windowManager.OpenOrFocus(
 - `OpenOrFocus` opens the window, or focuses it if it is already open.
 - `Toggle` opens the window, or closes it if it is already open. If the window is minimised, `Toggle` focuses it.
 - `IsOpen` tells you if the window is open.
+- `Focus` focuses the window if it is open. It returns `false` if the window is not open.
 - `Close` closes the window.
 
 `WindowOptions` sets these options of the window:
